@@ -4,7 +4,7 @@
  * here, in the three languages and at the three levels, and a table says them with its voice.
  */
 
-import type {TokenRole} from "@pkpdsim-tui/tuio-input";
+import type {TokenRole} from "@tui-core/input";
 import type {Locale, Phrase, Voice} from "./voice.ts";
 import {LOCALE_NAMES} from "./voice.ts";
 
@@ -430,7 +430,7 @@ export function markerSpan(roles: readonly TokenRole[], voice?: Voice): string {
  * The keys of a laptop which put the objects of a table down: the marker of an object where the
  * markers of the table are the numbers of its objects, and the place of an object in the list
  * where they are the ids of a real table, `?ids=1,3,5,6,11,12,21`, which is what the mouse of
- * `@pkpdsim-tui/tuio-input` does with them.
+ * `@tui-core/input` does with them.
  */
 export function keySpan(roles: readonly TokenRole[], voice?: Voice): string {
   const markers = markersOf(roles);

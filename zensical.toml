@@ -1,0 +1,56 @@
+[project]
+site_name = "tui-core"
+site_url = "https://matthiaskoenig.github.io/tui-core/"
+site_description = "Three npm packages for tangible table applications: TUIO and the mouse behind one input interface, the kit every table shares, and a TUIO tracker for development."
+site_author = "Matthias König"
+
+copyright = 'Copyright &copy; 2026 <a href="https://livermetabolism.com">Matthias König</a>'
+
+repo_url = "https://github.com/matthiaskoenig/tui-core"
+repo_name = "matthiaskoenig/tui-core"
+edit_uri = "edit/develop/docs/"
+
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Packages" = [
+    { "The packages" = "packages/index.md" },
+    { "One input interface" = "packages/input.md" },
+    { "The kit of a table" = "packages/kit.md" },
+    { "The simulator" = "packages/simulator.md" },
+  ] },
+  { "Development" = "development.md" },
+]
+
+[project.theme]
+name = "material"
+language = "en"
+features = [
+  "navigation.instant",
+  "navigation.tracking",
+  "navigation.top",
+  "content.code.copy",
+  "search.highlight",
+  "search.suggest",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "teal"
+accent = "teal"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "teal"
+accent = "teal"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+"pymdownx.details" = {}
+"pymdownx.superfences" = {}

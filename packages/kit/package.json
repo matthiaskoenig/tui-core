@@ -1,14 +1,43 @@
 {
-  "name": "@pkpdsim-tui/tui-kit",
-  "version": "0.2.4",
-  "private": true,
+  "name": "@tui-core/kit",
+  "version": "0.1.0",
   "type": "module",
   "description": "What every table application shares: the surface, the dials and cards of the objects, the bands at the edges and the panels in the corners",
   "exports": {
-    ".": "./src/index.ts",
-    "./table.css": "./src/table.css"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./table.css": "./src/table.css",
+    "./icons.mjs": {
+      "types": "./src/icons.d.mts",
+      "default": "./src/icons.mjs"
+    }
   },
   "dependencies": {
-    "@pkpdsim-tui/tuio-input": "*"
+    "@tui-core/input": "^0.1.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "author": "Matthias König",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/matthiaskoenig/tui-core.git"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

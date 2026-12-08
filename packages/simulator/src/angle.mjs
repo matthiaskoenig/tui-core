@@ -2,7 +2,7 @@
  * Angles of TUIO 2.0 are radians in [0, 2 pi). The control page turns an object by degrees and
  * past the boundary in both directions, so the wrap happens once, here, on the way into a frame.
  *
- * This repeats `wrapAngle` of `packages/tuio-input` on purpose: that package is TypeScript
+ * This repeats `wrapAngle` of `packages/input` on purpose: that package is TypeScript
  * consumed as source by a bundler, and this one runs on plain `node` without a build step.
  */
 

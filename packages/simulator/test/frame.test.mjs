@@ -33,7 +33,7 @@ function messageAt(frame, address) {
 
 /**
  * The receiver of `tuio-client` with the socket taken out: bundles are fed in as bytes, through
- * the same `osc-js` event handler the WebSocket receiver of `packages/tuio-input` uses.
+ * the same `osc-js` event handler the WebSocket receiver of `packages/input` uses.
  */
 class FeedReceiver extends TuioReceiver {
   constructor() {

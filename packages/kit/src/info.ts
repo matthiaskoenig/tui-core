@@ -5,7 +5,7 @@
  * `data-info` attribute, and is shown only to the person who asks for it.
  */
 
-import type {TableSnapshot} from "@pkpdsim-tui/tuio-input";
+import type {TableSnapshot} from "@tui-core/input";
 import {createPress, PRESS} from "./press.ts";
 import {surfaceScale, windowViewport} from "./surface.ts";
 import {sayHtml, sayLabel} from "./say.ts";

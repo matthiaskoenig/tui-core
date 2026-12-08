@@ -4,8 +4,8 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {ABSOLUTE_SPAN} from "@pkpdsim-tui/tuio-input";
-import type {TokenRole} from "@pkpdsim-tui/tuio-input";
+import {ABSOLUTE_SPAN} from "@tui-core/input";
+import type {TokenRole} from "@tui-core/input";
 import {BAND, bandOf} from "../src/tokens.ts";
 
 const STOP = ABSOLUTE_SPAN * 180;

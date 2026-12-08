@@ -37,7 +37,7 @@ export interface TableHost {
    * The ids the markers of this table carry, from `?ids=` of the address, in the order the
    * objects of a table are picked up: the nth object of a table is read from the nth id. Empty
    * where the table is numbered from 1 like the application is, which is what the simulator and
-   * the mouse give. See `markerIds` of `@pkpdsim-tui/tuio-input`.
+   * the mouse give. See `markerIds` of `@tui-core/input`.
    */
   readonly markerIds: readonly number[];
   /**

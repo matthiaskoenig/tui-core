@@ -9,7 +9,7 @@
  * top left quarter of the table and pressed nothing at all, which is what these hold.
  */
 import {afterEach, describe, expect, it} from "vitest";
-import type {TablePointer, TableSnapshot, TableToken} from "@pkpdsim-tui/tuio-input";
+import type {TablePointer, TableSnapshot, TableToken} from "@tui-core/input";
 import {pointerPoints, tokenPoints} from "../src/info.ts";
 
 /** A window of this size, with the text of the page the stylesheet gives a surface that size. */

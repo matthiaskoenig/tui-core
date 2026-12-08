@@ -9,8 +9,8 @@
  * are hollow. There is no state in which none of them is on.
  */
 
-import {MOCK_SOURCE} from "@pkpdsim-tui/tuio-input";
-import type {TableStatus} from "@pkpdsim-tui/tuio-input";
+import {MOCK_SOURCE} from "@tui-core/input";
+import type {TableStatus} from "@tui-core/input";
 import type {ChoiceGroup} from "./chrome.ts";
 import {ICONS} from "./icons.mjs";
 import type {GlyphKind} from "./icons.mjs";

@@ -5,7 +5,7 @@
  * only writes down what is different about its own.
  */
 
-import type {TokenRole} from "@pkpdsim-tui/tuio-input";
+import type {TokenRole} from "@tui-core/input";
 import type {Phrase, Voice} from "./voice.ts";
 
 /** What an object of a table is called, said about and explained with. */

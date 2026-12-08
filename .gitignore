@@ -1,0 +1,14 @@
+# node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# python / docs
+.venv/
+site/
+__pycache__/
+.cache/
+
+# editors
+.idea/
+.vscode/

@@ -1,7 +1,6 @@
 {
-  "name": "@pkpdsim-tui/tuio-simulator",
-  "version": "0.2.4",
-  "private": true,
+  "name": "@tui-core/simulator",
+  "version": "0.1.0",
   "type": "module",
   "description": "A TUIO 2.0 tracker for development: a control surface in a browser page and the bundles of a tracker on a WebSocket",
   "exports": {
@@ -16,5 +15,25 @@
   },
   "devDependencies": {
     "tuio-client": "^0.1.0"
+  },
+  "bin": {
+    "tui-simulator": "src/server.mjs"
+  },
+  "files": [
+    "src",
+    "public",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "author": "Matthias König",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/matthiaskoenig/tui-core.git"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

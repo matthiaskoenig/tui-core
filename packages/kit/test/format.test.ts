@@ -5,8 +5,8 @@ import {
 } from "../src/format.ts";
 import {keySpan, markerSpan} from "../src/words.ts";
 import {trackSpan} from "../src/tokens.ts";
-import {ABSOLUTE_SPAN} from "@pkpdsim-tui/tuio-input";
-import type {TokenRole} from "@pkpdsim-tui/tuio-input";
+import {ABSOLUTE_SPAN} from "@tui-core/input";
+import type {TokenRole} from "@tui-core/input";
 
 describe("polarPoint", () => {
   it("measures degrees clockwise from up", () => {

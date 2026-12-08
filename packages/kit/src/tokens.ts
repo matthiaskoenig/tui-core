@@ -4,8 +4,8 @@
  * always stands upright: a card at an angle reads as a mistake.
  */
 
-import {ABSOLUTE_SPAN, angleForValue, roleForMarker} from "@pkpdsim-tui/tuio-input";
-import type {TableSnapshot, TableToken, TokenRole} from "@pkpdsim-tui/tuio-input";
+import {ABSOLUTE_SPAN, angleForValue, roleForMarker} from "@tui-core/input";
+import type {TableSnapshot, TableToken, TokenRole} from "@tui-core/input";
 import {clamp, describeArc} from "./format.ts";
 import {createGlyph} from "./glyph.ts";
 import type {Glyph, TokenGlyph} from "./glyph.ts";

@@ -5,7 +5,7 @@
  * glance sits behind a note instead: hovering an element, or resting a finger on it, opens it.
  */
 
-import type {TableStatus, TokenRole} from "@pkpdsim-tui/tuio-input";
+import type {TableStatus, TokenRole} from "@tui-core/input";
 import type {TableMark} from "./host.ts";
 import {ICONS} from "./icons.mjs";
 import type {Pictogram} from "./settings.ts";
