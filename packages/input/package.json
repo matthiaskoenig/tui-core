@@ -1,6 +1,6 @@
 {
   "name": "@tui-core/input",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "TUIO 2.0 tokens and pointers as a table snapshot, with the role, angle and target vocabulary of a tangible application",
   "exports": {

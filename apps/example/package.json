@@ -1,6 +1,6 @@
 {
   "name": "@tui-core/example",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "The example application of tui-core: one scene, one dial, one object read from where it lies, and the whole chrome of the kit around them",

@@ -10,6 +10,10 @@
  *   a rest   a finger which stays on an element presses it after `PRESS`, and the element
  *            fills while the finger is there, so that holding is visibly doing something
  *
+ * A finger presses once, whichever of the two it was. The screen which answers a press is
+ * drawn while the finger that made it is still down, and a finger which could press again
+ * would choose from that screen as well, before the visitor has even seen it.
+ *
  * What a press does is send the click of a mouse, so an element is written once: the handler a
  * laptop needs is the handler a table needs, and `data-dwell` on the element is what says that
  * a finger may press it. The name in that attribute and not the element is the identity of a
@@ -132,8 +136,17 @@ export function createPress(options: PressOptions = {}): PressLayer {
     // a finger landed on may have been drawn again while it was there.
     : options.keyed?.(key);
   const holding = new Map<number, {
-    key: string; since: number; from: PressPoint; at: PressPoint; fired: boolean;
+    key: string; since: number; from: PressPoint; at: PressPoint;
   }>();
+  /**
+   * The fingers which have pressed something.
+   *
+   * One finger is one choice. A screen which answers a press is drawn while the finger that
+   * made it is still on the glass, and a finger which could press again would choose from that
+   * new screen as well: the first screen of a table took a language and the reading level
+   * behind it from a single touch. A finger presses nothing more until it has been lifted.
+   */
+  const spent = new Set<number>();
   let arming: Element | undefined;
   let running = true;
 
@@ -168,19 +181,21 @@ export function createPress(options: PressOptions = {}): PressLayer {
       for (const point of points) {
         if (point.mouse === true) continue;
         if (options.onPoint?.(point) === true) continue;
+        // A finger which has had its press is still on the glass, and it is done choosing.
+        if (spent.has(point.id)) continue;
         const target = targetAt(point);
         if (target === undefined) continue;
         held.add(point.id);
         const seen = holding.get(point.id);
         if (seen === undefined || seen.key !== target.key) {
-          holding.set(point.id, {key: target.key, since: now, from: point, at: point, fired: false});
+          holding.set(point.id, {key: target.key, since: now, from: point, at: point});
           filling = target.element;
           continue;
         }
         seen.at = point;
-        if (seen.fired) continue;
         if (now - seen.since >= rest) {
-          seen.fired = true;
+          spent.add(point.id);
+          holding.delete(point.id);
           fire(target);
         } else {
           filling = target.element;
@@ -192,15 +207,18 @@ export function createPress(options: PressOptions = {}): PressLayer {
         // A finger which is still on the glass has moved off what it was on and presses
         // nothing. One which has gone pressed what it was on, as a tap: a visitor does not
         // have to be told which of the two gestures this table takes, because it takes both.
-        if (seen.fired || there.has(id) || !tapped(seen, now)) continue;
+        if (there.has(id) || !tapped(seen, now)) continue;
         const target = found(seen.key);
         if (target !== undefined) fire(target);
       }
+      // A finger which has gone is a finger again: the next one to land may press.
+      for (const id of [...spent]) if (!there.has(id)) spent.delete(id);
       arm(filling);
     },
     stop(): void {
       running = false;
       holding.clear();
+      spent.clear();
       arm(undefined);
     },
   };
