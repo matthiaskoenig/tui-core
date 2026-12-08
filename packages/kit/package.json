@@ -1,6 +1,6 @@
 {
   "name": "@tui-core/kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "What every table application shares: the surface, the dials and cards of the objects, the bands at the edges and the panels in the corners",
   "exports": {
@@ -13,7 +13,8 @@
     "./icons.mjs": {
       "types": "./src/icons.d.mts",
       "default": "./src/icons.mjs"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "@tui-core/input": "^0.1.0"

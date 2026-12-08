@@ -254,11 +254,57 @@ export function createChrome(container: HTMLElement, options: ChromeOptions): Ch
       if (html === previous) return;
       previous = html;
       panel.innerHTML = html;
+      const title = panel.querySelector("h1");
+      if (title !== null) fitTitle(title);
     },
     brief(): void {
       briefing.show();
     },
   };
+}
+
+/**
+ * The smallest a title may become before it has stopped being the title of the table.
+ *
+ * Measured against the longest title of the four tables of tui-pkpdsim, which shrinks to 0.9.
+ */
+const TITLE_FLOOR = 0.7;
+
+/**
+ * Shrink a title until the longest word in it fits across the panel.
+ *
+ * `hyphens: auto` is the first line of defence and the better one, because a word broken at a
+ * syllable with a hyphen still reads. But a browser hyphenates only where it has a dictionary
+ * for the language of the page, and the Chrome of a table has none for German, which is the
+ * language that builds the long words. Without a dictionary `overflow-wrap` still has to put the
+ * word somewhere, so it breaks wherever the line happens to end and the panel of the glimepiride
+ * table reads "Medikamentenabba" over "u". A visitor sees a typo on a wall-sized screen.
+ *
+ * So the title gives up size rather than the word giving up its shape. Measuring is the whole
+ * trick: while the title may break inside a word, a word too wide for the panel is broken rather
+ * than overflowing, and nothing ever reports that it did not fit. Breaking is turned off for the
+ * length of the measurement, which makes the overflow real and `scrollWidth` report it.
+ *
+ * A title of one word is measured as one line, because the dot which opens the note belongs to
+ * the end of it and is held there by a narrow space which does not break. Measured any other
+ * way the word fits and the dot alone does not, and a panel saying "Medikamentenabbau" over a
+ * lone "i" is no better than the broken word. A title of several words is measured as it wraps,
+ * since wrapping between words is what wrapping is for.
+ */
+export function fitTitle(title: HTMLElement): void {
+  title.style.removeProperty("font-size");
+  const text = (title.textContent ?? "").replace(/\u202f/gu, "").trim();
+  title.style.setProperty("white-space", /\s/u.test(text) ? "normal" : "nowrap");
+  title.style.setProperty("overflow-wrap", "normal");
+  const room = title.clientWidth;
+  const needed = title.scrollWidth;
+  title.style.removeProperty("white-space");
+  title.style.removeProperty("overflow-wrap");
+  // Several words which wrap between themselves fit by definition, and so does a short title.
+  if (room <= 0 || needed <= room) return;
+  const full = Number.parseFloat(getComputedStyle(title).fontSize);
+  if (!Number.isFinite(full) || full <= 0) return;
+  title.style.fontSize = `${(full * Math.max(TITLE_FLOOR, room / needed)).toFixed(2)}px`;
 }
 
 /** The light bulb of the page a table opens with: the background of an object, on request. */

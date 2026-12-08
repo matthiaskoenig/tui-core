@@ -1,6 +1,6 @@
 /** What every table application shares. */
 
-export {createBriefing, createChrome, tableFoot} from "./chrome.js";
+export {createBriefing, createChrome, fitTitle, tableFoot} from "./chrome.js";
 export type {
   Briefing, Chrome, ChoiceGroup, ChoiceOption, ChromeOptions, ChromeUpdate,
 } from "./chrome.js";

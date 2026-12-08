@@ -1,6 +1,6 @@
 {
   "name": "@tui-core/input",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "TUIO 2.0 tokens and pointers as a table snapshot, with the role, angle and target vocabulary of a tangible application",
   "exports": {
@@ -8,7 +8,8 @@
       "development": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "osc-js": "^2.4.1",

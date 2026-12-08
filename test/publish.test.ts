@@ -108,17 +108,28 @@ describe("the tarball of a package", () => {
 
   it("names every export a consumer reaches for", () => {
     const kit = manifest("@tui-core/kit");
-    expect(Object.keys(kit.exports ?? {})).toEqual([".", "./table.css", "./icons.mjs"]);
+    expect(Object.keys(kit.exports ?? {}))
+      .toEqual([".", "./table.css", "./icons.mjs", "./package.json"]);
     const entry = (kit.exports ?? {})["."];
     expect(typeof entry === "string" ? entry : entry?.types).toBe("./dist/index.d.ts");
   });
 
   it("names the one export of the input layer", () => {
     const input = manifest("@tui-core/input");
-    expect(Object.keys(input.exports ?? {})).toEqual(["."]);
+    expect(Object.keys(input.exports ?? {})).toEqual([".", "./package.json"]);
     const entry = (input.exports ?? {})["."];
     expect(typeof entry === "string" ? entry : entry?.types).toBe("./dist/index.d.ts");
   });
+
+  // A package which names its exports hides everything it does not name, its own manifest
+  // included, and a manifest is how one package finds where npm put another: the simulator
+  // reads the kit's to learn which folder to serve the page's stylesheet and icons from. Left
+  // unnamed, that lookup throws, the folder is nothing, and every file of the kit the control
+  // page asks for answers 404 while the server still starts and the tracker still runs.
+  it.each(["@tui-core/input", "@tui-core/kit", "@tui-core/simulator"])(
+    "lets %s be found by its manifest, which is how one package locates another", name => {
+      expect((manifest(name).exports ?? {})["./package.json"]).toBe("./package.json");
+    });
 
   it("gives the simulator a command, because a shim is no program on Windows", () => {
     expect(manifest("@tui-core/simulator").bin).toEqual({"tui-simulator": "src/server.mjs"});
