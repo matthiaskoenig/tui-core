@@ -13,7 +13,8 @@
     "./icons.mjs": {
       "types": "./src/icons.d.mts",
       "default": "./src/icons.mjs"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "@tui-core/input": "^0.1.0"
