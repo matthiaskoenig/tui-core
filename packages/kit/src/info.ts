@@ -120,7 +120,11 @@ export function createInfo(
       note.hidden = false;
       open = element;
     }
-    const box = element.getBoundingClientRect();
+    // A note stands clear of what its element is one of, where the drawing says what that is.
+    // Eight segments of a liver are one map: a note under one of them lands on the next, and
+    // the map a visitor is reading is hidden by the sentence which explains it. The element
+    // keeps its note; only the room the note is given is the room around the whole of it.
+    const box = (element.closest("[data-info-clear]") ?? element).getBoundingClientRect();
     // The box of an element is measured in the pixels of the glass, so the room around the note
     // is taken in those as well: the drawing of a larger surface is larger.
     const scale = surfaceScale();

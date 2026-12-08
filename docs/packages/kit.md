@@ -26,3 +26,11 @@ Two rules follow from that, and a table which breaks either of them is a table w
 - **A scene is drawn in the pixels of the surface.** Every table lays itself out in `surfaceViewport()` of the kit rather than in the window, which is the window in the pixels of the drawing, and sets that as the `viewBox` of its scene. The browser then scales the lines, the text and the layout of it together. A length inside a scene is therefore in `px`, which are the pixels of that surface and not of the glass; a length in `rem` inside a scene scales twice.
 
 `surfaceScale()` is the number itself, for the few places which have to speak in the pixels of the glass: the note of the info layer, which is placed beside an element the browser measured, and how far a tapping finger may travel before it was going somewhere else. A finger of the tracker arrives as a fraction of the sensor and is multiplied by the window, so it is in those pixels too.
+
+## Pressing something, and the note behind it
+
+A table has no mouse. `createPress` reads the fingers of the tracker and presses anything carrying `data-dwell`, by a tap or by a finger which rests on it for `PRESS`, and what a press does is send the click of a mouse: the handler a laptop needs is the handler a table needs.
+
+One finger is one press. The screen which answers a press is drawn while the finger that made it is still on the glass, and a finger which could press again would choose from that screen before the visitor has seen it: a single touch on the first screen of a table took the language and the reading level behind it. A finger presses nothing more until it has been lifted, however the drawing under it changes.
+
+`createInfo` opens the note of anything carrying `data-info` when a finger rests on it, and places the note under that element, or above it where there is no room. A drawing whose elements stand among each other says so with `data-info-clear` on the group: the note is then given the room around the whole of it rather than around the one element, because a note under one segment of a liver lands on the next segment, which is the map the visitor is reading.

@@ -17,6 +17,20 @@ const BOXES = [
 
 let pressed: string[];
 let elements: Map<string, HTMLElement>;
+/** What is drawn at the moment, which a screen that answers a press draws again. */
+let boxes: {key: string; from: number; to: number}[];
+
+/** Draws another screen, the way a choice which has been made replaces the one it was made on. */
+function redraw(drawn: {key: string; from: number; to: number}[]): void {
+  for (const element of elements.values()) element.remove();
+  elements = new Map(drawn.map(box => {
+    const element = document.createElement("button");
+    element.dataset["dwell"] = box.key;
+    document.body.appendChild(element);
+    return [box.key, element];
+  }));
+  boxes = drawn;
+}
 
 function target(key: string): PressTarget | undefined {
   const element = elements.get(key);
@@ -27,7 +41,7 @@ function layer(options: {onPoint?: (point: PressPoint) => boolean} = {}) {
   return createPress({
     ...options,
     targetAt: point => {
-      const box = BOXES.find(one => point.x >= one.from && point.x < one.to);
+      const box = boxes.find(one => point.x >= one.from && point.x < one.to);
       return box === undefined || point.y < 0 || point.y > 100 ? undefined : target(box.key);
     },
     keyed: target,
@@ -40,12 +54,8 @@ const finger = (x: number, y = 50, id = 1): PressPoint => ({id, x, y});
 
 beforeEach(() => {
   pressed = [];
-  elements = new Map(BOXES.map(box => {
-    const element = document.createElement("button");
-    element.dataset["dwell"] = box.key;
-    document.body.appendChild(element);
-    return [box.key, element];
-  }));
+  elements = new Map();
+  redraw([...BOXES]);
 });
 
 describe("a finger which rests on a switch", () => {
@@ -77,6 +87,44 @@ describe("a finger which rests on a switch", () => {
     expect(pressed).toEqual([]);
     press.follow([finger(150)], PRESS - 10 + PRESS);
     expect(pressed).toEqual(["right"]);
+  });
+});
+
+describe("a finger which has pressed something", () => {
+  // One finger is one choice. A screen which answers a press is drawn while the finger that
+  // made it is still on the glass, and the finger would otherwise press whatever the new
+  // screen put under it: the first screen of a table chose a language and the reading level
+  // behind it from the one touch, because the simulator holds a tap for longer than a rest
+  // takes and a visitor's hand rests longer still.
+  it("presses nothing of the screen its own press drew under it", () => {
+    const press = layer();
+    press.follow([finger(50)], 0);
+    press.follow([finger(50)], PRESS);
+    expect(pressed).toEqual(["left"]);
+    redraw([{key: "next", from: 0, to: 200}]);
+    press.follow([finger(50)], PRESS + 20);
+    press.follow([], PRESS + 80);
+    expect(pressed).toEqual(["left"]);
+  });
+
+  it("presses nothing it slides onto until it has been lifted", () => {
+    const press = layer();
+    press.follow([finger(50)], 0);
+    press.follow([finger(50)], PRESS);
+    press.follow([finger(150)], PRESS + 20);
+    press.follow([finger(150)], 2 * PRESS + 20);
+    press.follow([], 2 * PRESS + 40);
+    expect(pressed).toEqual(["left"]);
+  });
+
+  it("presses again once the finger has gone and come back", () => {
+    const press = layer();
+    press.follow([finger(50)], 0);
+    press.follow([finger(50)], PRESS);
+    press.follow([], PRESS + 20);
+    press.follow([finger(150)], PRESS + 40);
+    press.follow([finger(150)], 2 * PRESS + 40);
+    expect(pressed).toEqual(["left", "right"]);
   });
 });
 

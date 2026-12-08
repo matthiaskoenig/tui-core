@@ -1,6 +1,6 @@
 {
   "name": "tui-core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "The TUIO layer of a tangible table application: one input interface over TUIO and the mouse, the furniture a table is drawn with, and the simulator that drives either from a laptop",
