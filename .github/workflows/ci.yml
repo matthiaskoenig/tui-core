@@ -131,18 +131,38 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      # A version the registry already holds is skipped rather than failing the job. npm refuses
+      # to replace one, so without this a job re-run after a partial failure stops at the first
+      # package it already published, and the first release of all, which has to be published by
+      # hand because a trusted publisher can only be named on a package that exists, would leave
+      # this job red for ever.
       - name: Publish @tui-core/input
-        continue-on-error: false
-        run: npm publish --workspace @tui-core/input --access public
+        run: |
+          version=$(node -p "require('./packages/input/package.json').version")
+          if npm view "@tui-core/input@$version" version > /dev/null 2>&1; then
+            echo "@tui-core/input@$version is already on the registry, nothing to do."
+          else
+            npm publish --workspace @tui-core/input --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish @tui-core/kit
-        continue-on-error: false
-        run: npm publish --workspace @tui-core/kit --access public
+        run: |
+          version=$(node -p "require('./packages/kit/package.json').version")
+          if npm view "@tui-core/kit@$version" version > /dev/null 2>&1; then
+            echo "@tui-core/kit@$version is already on the registry, nothing to do."
+          else
+            npm publish --workspace @tui-core/kit --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish @tui-core/simulator
-        continue-on-error: false
-        run: npm publish --workspace @tui-core/simulator --access public
+        run: |
+          version=$(node -p "require('./packages/simulator/package.json').version")
+          if npm view "@tui-core/simulator@$version" version > /dev/null 2>&1; then
+            echo "@tui-core/simulator@$version is already on the registry, nothing to do."
+          else
+            npm publish --workspace @tui-core/simulator --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
