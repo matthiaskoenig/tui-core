@@ -10,13 +10,25 @@
 
 import {execFileSync} from "node:child_process";
 import {readdirSync, readFileSync} from "node:fs";
+import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 import {beforeAll, describe, expect, it} from "vitest";
 
 const root = new URL("../", import.meta.url);
 
-/** npm itself, which is a batch file on Windows and so is not spawned under its plain name. */
-const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
+/**
+ * npm itself, as the script it is rather than as the command it is called by.
+ *
+ * On Windows `npm` is `npm.cmd`, and node refuses to spawn a batch file at all: `execFileSync`
+ * of it fails with EINVAL, which is what this test did there while asserting the very rule it
+ * broke. It is the same rule `scripts/bin.mjs` keeps for every other command of this
+ * repository, and it is kept the same way: find the JavaScript and run it with this node.
+ *
+ * `npm_execpath` is set by npm for anything it starts, which is how the suite is run. A suite
+ * started some other way resolves npm out of `node_modules` instead.
+ */
+const NPM = process.env["npm_execpath"]
+  ?? createRequire(import.meta.url).resolve("npm/bin/npm-cli.js");
 
 interface Pack {
   readonly files: readonly {readonly path: string}[];
@@ -50,7 +62,7 @@ function manifest(name: string): Manifest {
  */
 function packed(name: string): readonly string[] {
   const output = execFileSync(
-    NPM, ["pack", "--dry-run", "--json", "--workspace", name],
+    process.execPath, [NPM, "pack", "--dry-run", "--json", "--workspace", name],
     {cwd: fileURLToPath(root), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]});
   // npm wrote a list of packs up to npm 11 and a map of them, keyed by the name of the
   // workspace, from npm 12 on. Either is one pack here, because one workspace was named.
@@ -67,7 +79,7 @@ describe("the tarball of a package", () => {
   // in a clean clone has nothing to check against. `prepack` of a package then finds its own
   // build done and is a no-op.
   beforeAll(() => {
-    execFileSync(NPM, ["run", "build"], {
+    execFileSync(process.execPath, [NPM, "run", "build"], {
       cwd: fileURLToPath(root), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
     });
   }, 300000);
