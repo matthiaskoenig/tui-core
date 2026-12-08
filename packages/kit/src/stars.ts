@@ -8,9 +8,9 @@
  */
 
 /** Where the stars are kept. */
-const KEY = "pkpdsim-tui.stars";
+const KEY = "tui-core.stars";
 /** What a table says when its stars change, which the landing page listens for. */
-const EVENT = "pkpdsim-tui:stars";
+const EVENT = "tui-core:stars";
 
 /** The stars of every table which has been answered, by the id of the table. */
 export type Stars = Readonly<Record<string, number>>;

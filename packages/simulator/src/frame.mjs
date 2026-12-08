@@ -23,7 +23,7 @@ export const NTP_EPOCH_OFFSET = 2208988800n;
 const NTP_FRACTIONS = 4294967296;
 
 /** What a tracker calls itself in the frame message, as `application@address`. */
-export const DEFAULT_SOURCE = "pkpdsim-tui-simulator@localhost";
+export const DEFAULT_SOURCE = "tui-core-simulator@localhost";
 
 const int = value => ({type: "i", value});
 const float = value => ({type: "f", value});

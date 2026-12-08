@@ -51,17 +51,12 @@ export default defineConfig({
   // The page is served from a file path as often as from a server, so every asset is
   // referenced relatively.
   base: "./",
-  resolve: {
-    // The development server reads the two packages from their source, through the
-    // `development` condition of their own `exports`, so the example starts in a clean clone
-    // and a change to the kit is on the page at once. The build sets no such condition and
-    // reads the `dist` of each with the types beside it, which is what a consumer installs: the
-    // example is built here exactly as somebody else would build against the tarball.
-    alias: {
-      // `tuio-client` declares itself an ES module but points `main` at its CommonJS bundle.
-      "tuio-client": "tuio-client/dist/tuio-client.es.js",
-    },
-  },
+  // The development server reads the two packages from their source, through the `development`
+  // condition of their own `exports`, so the example starts in a clean clone and a change to the
+  // kit is on the page at once. The build sets no such condition and reads the `dist` of each
+  // with the types beside it, which is what a consumer installs: the example is built here
+  // exactly as somebody else would build against the tarball, and it needs no alias of its own
+  // to do it.
   build: {
     target: "es2023",
     outDir: "dist",

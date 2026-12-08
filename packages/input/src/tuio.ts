@@ -1,15 +1,15 @@
 /** Table input from a TUIO tracker over WebSocket, in either version of the protocol. */
 
-import {Tuio11Client, Tuio20Client} from "tuio-client";
+import {Tuio11Client, Tuio20Client} from "tuio-client/dist/tuio-client.es.js";
 import type {Tuio11Blob, Tuio11Cursor, Tuio11Object, Tuio20Object, TuioTime} from "tuio-client";
 import {
   applyTuioObject, emptySnapshot, removeTuioObject, sensorFromDim, withSensor,
-} from "./snapshot";
-import type {TuioObjectLike} from "./snapshot";
+} from "./snapshot.js";
+import type {TuioObjectLike} from "./snapshot.js";
 import {
   DEFAULT_TUIO_HOST, DEFAULT_TUIO_PATH, DEFAULT_TUIO_PORT, WebsocketTuioReceiver,
-} from "./receiver";
-import type {TableInput, TableListener, TableSnapshot, TableStatus} from "./types";
+} from "./receiver.js";
+import type {TableInput, TableListener, TableSnapshot, TableStatus} from "./types.js";
 
 /** The versions of TUIO an application can be pointed at. */
 export const TUIO_VERSIONS = ["2.0", "1.1"] as const;

@@ -9,11 +9,11 @@
  * table, and there the mouse is not a second pair of hands but a second set of ghosts.
  */
 
-import {createMockTableInput} from "./mock";
-import {resolveTracker} from "./options";
-import type {TrackerOptions} from "./options";
-import {createTuioTableInput} from "./tuio";
-import type {TableInput, TableListener, TableSnapshot, TableStatus} from "./types";
+import {createMockTableInput} from "./mock.js";
+import {resolveTracker} from "./options.js";
+import type {TrackerOptions} from "./options.js";
+import {createTuioTableInput} from "./tuio.js";
+import type {TableInput, TableListener, TableSnapshot, TableStatus} from "./types.js";
 
 /** The sessions of the mouse are numbered far above those of a tracker, so the two never meet. */
 const MOUSE_SESSION = 1000000;

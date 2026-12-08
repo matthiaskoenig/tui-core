@@ -27,7 +27,7 @@
  * turns an object nothing answers to.
  */
 
-import type {TokenRole} from "./roles";
+import type {TokenRole} from "./roles.js";
 
 /** The parameter of the address which says the ids of the markers of this table. */
 export const MARKER_IDS = "ids";

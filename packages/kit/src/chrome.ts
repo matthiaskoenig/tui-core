@@ -6,13 +6,13 @@
  */
 
 import type {TableStatus, TokenRole} from "@tui-core/input";
-import type {TableMark} from "./host";
+import type {TableMark} from "./host.js";
 import {ICONS} from "@tui-core/kit/icons.mjs";
-import type {Pictogram} from "./settings";
-import {sayHtml} from "./say";
-import {pictogram, reportStatus} from "./settings";
-import type {Voice} from "./voice";
-import {markerSpan, words} from "./words";
+import type {Pictogram} from "./settings.js";
+import {sayHtml} from "./say.js";
+import {pictogram, reportStatus} from "./settings.js";
+import type {Voice} from "./voice.js";
+import {markerSpan, words} from "./words.js";
 
 /** One choice of a group, which a finger picks. */
 export interface ChoiceOption {

@@ -3,7 +3,7 @@
  * it carries.
  */
 
-import {signedAngle, TWO_PI} from "./angle";
+import {signedAngle, TWO_PI} from "./angle.js";
 
 export type RoleScale = "linear" | "log";
 

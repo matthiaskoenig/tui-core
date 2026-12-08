@@ -11,10 +11,10 @@
  * question which stands on the surface all day is furniture a visitor stops seeing.
  */
 
-import type {Voice} from "./voice";
-import {keepStars, starMarks, starsOf} from "./stars";
-import {words} from "./words";
-import {tableFoot} from "./chrome";
+import type {Voice} from "./voice.js";
+import {keepStars, starMarks, starsOf} from "./stars.js";
+import {words} from "./words.js";
+import {tableFoot} from "./chrome.js";
 
 export interface QuizChoice {
   readonly id: string;

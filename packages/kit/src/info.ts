@@ -6,10 +6,10 @@
  */
 
 import type {TableSnapshot} from "@tui-core/input";
-import {createPress, PRESS} from "./press";
-import {surfaceScale, windowViewport} from "./surface";
-import {sayHtml, sayLabel} from "./say";
-import type {Voice} from "./voice";
+import {createPress, PRESS} from "./press.js";
+import {surfaceScale, windowViewport} from "./surface.js";
+import {sayHtml, sayLabel} from "./say.js";
+import type {Voice} from "./voice.js";
 
 /**
  * A finger of the tracker, in the pixels of the glass.

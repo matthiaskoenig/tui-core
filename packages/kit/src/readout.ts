@@ -3,11 +3,11 @@
  * sentence which says what it is, which a hover or a finger resting on it opens.
  */
 
-import {formatDelta, formatNumber} from "./format";
-import {shows} from "./voice";
-import type {Level, Voice} from "./voice";
-import {svg} from "./svg";
-import type {Viewport} from "./types";
+import {formatDelta, formatNumber} from "./format.js";
+import {shows} from "./voice.js";
+import type {Level, Voice} from "./voice.js";
+import {svg} from "./svg.js";
+import type {Viewport} from "./types.js";
 
 /** One number of the band, read out of whatever the application solved. */
 export interface StatDefinition<T> {

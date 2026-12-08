@@ -4,7 +4,7 @@
  */
 
 import OSC from "osc-js";
-import {Tuio11Client, Tuio20Client, TuioReceiver} from "tuio-client";
+import {Tuio11Client, Tuio20Client, TuioReceiver} from "tuio-client/dist/tuio-client.es.js";
 import {describe, expect, it} from "vitest";
 
 import {TWO_PI} from "../src/angle.mjs";

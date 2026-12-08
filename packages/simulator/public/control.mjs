@@ -48,7 +48,7 @@ const TRACKER_PATH = "/tuio";
  * every change, so the surface can draw an object as the thing it stands for and say what the
  * table made of the last turn.
  */
-const MIRROR_SOURCE = "pkpdsim-tui";
+const MIRROR_SOURCE = "tui-core";
 
 /** How far a touch travels before it is a finger moving and not a finger at rest, in pixels. */
 const DRAG_PX = 6;
@@ -57,7 +57,7 @@ const DRAG_PX = 6;
 const HISTORY = 60;
 
 /** Where the page keeps what was typed into it, so a reload is not a fresh start. */
-const STORE_KEY = "pkpdsim-tui-simulator";
+const STORE_KEY = "tui-core-simulator";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

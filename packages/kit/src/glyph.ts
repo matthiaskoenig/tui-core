@@ -5,10 +5,10 @@
  * not only a number on the card beside it.
  */
 
-import {clamp} from "./format";
+import {clamp} from "./format.js";
 import {fillOf, ICONS, vesselPaths} from "@tui-core/kit/icons.mjs";
 import type {GlyphKind} from "@tui-core/kit/icons.mjs";
-import {attributes, clear, svg} from "./svg";
+import {attributes, clear, svg} from "./svg.js";
 
 export type {GlyphKind} from "@tui-core/kit/icons.mjs";
 

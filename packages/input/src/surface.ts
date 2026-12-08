@@ -3,9 +3,9 @@
  * value it carries, and which objects the table does not know.
  */
 
-import {roleForMarker, valueFromAngle} from "./roles";
-import type {TokenRole} from "./roles";
-import type {TableToken} from "./types";
+import {roleForMarker, valueFromAngle} from "./roles.js";
+import type {TokenRole} from "./roles.js";
+import type {TableToken} from "./types.js";
 
 /** The object of each role, where the one put down last wins. */
 export function winningTokens(

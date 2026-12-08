@@ -4,8 +4,8 @@
  * nulls are dealt with once.
  */
 
-import {unwrapAngle, wrapAngle} from "./angle";
-import type {SensorSize, TableSnapshot, TablePointer, TableToken} from "./types";
+import {unwrapAngle, wrapAngle} from "./angle.js";
+import type {SensorSize, TableSnapshot, TablePointer, TableToken} from "./types.js";
 
 /** The shape of a `Tuio20Token`, as the structural part a snapshot needs. */
 export interface TuioTokenLike {

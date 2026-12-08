@@ -6,7 +6,7 @@
  */
 
 import type {TokenRole} from "@tui-core/input";
-import type {Phrase, Voice} from "./voice";
+import type {Phrase, Voice} from "./voice.js";
 
 /** What an object of a table is called, said about and explained with. */
 export interface Named {

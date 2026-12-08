@@ -6,8 +6,8 @@
  * difference the objects made and not only the shape of a curve.
  */
 
-import {formatNumber} from "./format";
-import {attributes, svg} from "./svg";
+import {formatNumber} from "./format.js";
+import {attributes, svg} from "./svg.js";
 
 /** The columns of a result, as `toSeries` of the runtime hands them over. */
 export type PlotSeries = Readonly<Record<string, readonly number[]>>;

@@ -8,7 +8,7 @@
  */
 
 import OSC from "osc-js";
-import {TuioReceiver} from "tuio-client";
+import {TuioReceiver} from "tuio-client/dist/tuio-client.es.js";
 
 export interface WebsocketTuioReceiverOptions {
   /** The host of the tracker: the table, or the machine that runs the simulator. */

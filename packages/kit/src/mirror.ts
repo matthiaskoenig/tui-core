@@ -12,10 +12,10 @@
  * nobody embeds posts nothing at all.
  */
 
-import type {Voice} from "./voice";
+import type {Voice} from "./voice.js";
 
 /** The name of the protocol, which keeps these messages apart from everybody else's. */
-export const MIRROR_SOURCE = "pkpdsim-tui";
+export const MIRROR_SOURCE = "tui-core";
 
 /** One object of the surface, as the table reads it. */
 export interface MirroredObject {

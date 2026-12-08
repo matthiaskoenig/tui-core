@@ -4,8 +4,8 @@
  * what lets the body, the circulation, the liver and the drug be one deployment and one port.
  */
 
-import type {GlyphKind} from "./glyph";
-import type {Voice} from "./voice";
+import type {GlyphKind} from "./glyph.js";
+import type {Voice} from "./voice.js";
 
 /** The colour and the picture a table is known by, from the card which opens it. */
 export interface TableMark {
@@ -58,7 +58,7 @@ export interface TableHost {
   /**
    * Who this table is solved for: the person of the first screen, with the body weight and the
    * height every human model of the collection is run with. The age is not a parameter of a
-   * model, it is the reference body of that age; `@pkpdsim-tui/cardio-sim` works the four
+   * model, it is the reference body of that age; `@tui-pkpdsim/cardio-sim` works the four
    * numbers out, and this is what a table reads them from.
    */
   readonly individual: TableIndividual;

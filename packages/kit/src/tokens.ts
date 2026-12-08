@@ -6,14 +6,14 @@
 
 import {ABSOLUTE_SPAN, angleForValue, roleForMarker} from "@tui-core/input";
 import type {TableSnapshot, TableToken, TokenRole} from "@tui-core/input";
-import {clamp, describeArc} from "./format";
-import {createGlyph} from "./glyph";
-import type {Glyph, TokenGlyph} from "./glyph";
-import {createMirror} from "./mirror";
-import type {MirroredObject} from "./mirror";
-import type {Voice} from "./voice";
-import {attributes, svg} from "./svg";
-import type {Viewport} from "./types";
+import {clamp, describeArc} from "./format.js";
+import {createGlyph} from "./glyph.js";
+import type {Glyph, TokenGlyph} from "./glyph.js";
+import {createMirror} from "./mirror.js";
+import type {MirroredObject} from "./mirror.js";
+import type {Voice} from "./voice.js";
+import {attributes, svg} from "./svg.js";
+import type {Viewport} from "./types.js";
 
 const RING_RADIUS = 58;
 const CARD_WIDTH = 236;

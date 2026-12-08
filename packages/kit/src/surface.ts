@@ -18,7 +18,7 @@
  * and the note the info layer puts beside it.
  */
 
-import type {Viewport} from "./types";
+import type {Viewport} from "./types.js";
 
 /** The surface the tables were drawn on, in its own pixels. */
 export const SURFACE: Viewport = {width: 1920, height: 1080};
