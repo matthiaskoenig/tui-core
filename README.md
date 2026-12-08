@@ -6,30 +6,40 @@
 [![TUIO](https://img.shields.io/badge/TUIO-1.1%20%7C%202.0-00897b.svg)](https://tuio.org/)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/license/MIT)
 
-The base of tangible table applications, in three npm packages. An object on the glass of a multitouch table is recognised by its marker and carries a value in its angle. The input is [TUIO](https://tuio.org/), the protocol of tangible surfaces, and a mouse implements the same interface, so everything also runs on a laptop. They are for people who build an application for a table and want the input, the surface and a tracker to develop against without writing them again.
+## Overview
 
-- `@tui-core/input` reads TUIO 2.0 and TUIO 1.1 over WebSocket, and the mouse, as one `TableInput`.
-- `@tui-core/kit` is what every table application shares: the surface, the dials, the cards, the panel, the notes, the quiz, the voice and the words.
-- `@tui-core/simulator` is a TUIO tracker for development, on plain `node`.
-
-## Install
+The layer a tangible table application is built on. An object lies on a multitouch table, says what it is by its marker, carries a value in its angle and acts on what it lies next to. The protocol is [TUIO](https://tuio.org/), and the same interface is implemented by the mouse, so an application written with this runs on a laptop without knowing the difference.
 
 ```bash
 npm install @tui-core/kit @tui-core/input
 npm install --save-dev @tui-core/simulator
 ```
 
-## Documentation
-
-[matthiaskoenig.github.io/tui-core](https://matthiaskoenig.github.io/tui-core)
-
-| Page | What it is for |
+| Package | What it is |
 | --- | --- |
-| [The packages](https://matthiaskoenig.github.io/tui-core/packages/) | The three packages and the direction their dependencies run |
-| [One input interface](https://matthiaskoenig.github.io/tui-core/packages/input/) | TUIO and the mouse behind one `TableInput` |
-| [The kit of a table](https://matthiaskoenig.github.io/tui-core/packages/kit/) | What every table draws, and the size of a surface |
-| [The simulator](https://matthiaskoenig.github.io/tui-core/packages/simulator/) | A tracker on a laptop, and its flags |
-| [Development](https://matthiaskoenig.github.io/tui-core/development/) | The layout of the repository, the tests and the releases |
+| [`@tui-core/input`](https://www.npmjs.com/package/@tui-core/input) | TUIO 2.0 and TUIO 1.1 over WebSocket, and the mouse, behind one `TableInput` interface |
+| [`@tui-core/kit`](https://www.npmjs.com/package/@tui-core/kit) | What every table application shares: the surface, the dials, the cards of the objects, the band of numbers, the panel, the notes, the quiz and the voice |
+| [`@tui-core/simulator`](https://www.npmjs.com/package/@tui-core/simulator) | A TUIO tracker for development: a control surface in a browser page and the bundles of a tracker on a WebSocket |
+
+Built with it: [tui-pkpdsim](https://github.com/matthiaskoenig/tui-pkpdsim), the PBPK/PD tables, and `tui-lobule`, the liver lobule of [slidesim](https://github.com/matthiaskoenig/slidesim).
+
+**Documentation: [matthiaskoenig.github.io/tui-core](https://matthiaskoenig.github.io/tui-core)** - the three packages, the surface contract they hold an application to, and how the repository is put together.
+
+## How to cite
+
+If you use `tui-core` please cite the archived software on [Zenodo](https://zenodo.org/) and the repository itself:
+
+> König, M. (2026). *tui-core: the TUIO layer of a tangible table application* [Computer software]. https://github.com/matthiaskoenig/tui-core
+
+```bibtex
+@software{konig_tui_core,
+  author    = {König, Matthias},
+  title     = {tui-core: the TUIO layer of a tangible table application},
+  year      = {2026},
+  publisher = {GitHub},
+  url       = {https://github.com/matthiaskoenig/tui-core},
+}
+```
 
 ## License
 
@@ -37,5 +47,11 @@ npm install --save-dev @tui-core/simulator
 * Documentation: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+## Funding
+
+Matthias König is supported by the German Research Foundation (DFG) within the Research Unit Programme FOR 5151 "QuaLiPerF (Quantifying Liver Perfusion-Function Relationship in Complex Resection - A Systems Medicine Approach)" by grant number 436883643 and by grant number 465194077 (Priority Programme SPP 2311, Subproject SimLivA).
+
+Matthias König was supported by the Federal Ministry of Education and Research (BMBF, Germany) within the research network Systems Medicine of the Liver (**LiSyM**, grant number 031L0054).
 
 © 2026 [Matthias König](https://livermetabolism.com)

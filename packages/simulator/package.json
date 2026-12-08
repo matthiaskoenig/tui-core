@@ -35,5 +35,13 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "peerDependencies": {
+    "@tui-core/kit": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@tui-core/kit": {
+      "optional": true
+    }
   }
 }

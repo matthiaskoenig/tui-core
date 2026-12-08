@@ -16,8 +16,9 @@
 
 import {readFile} from "node:fs/promises";
 import {createServer} from "node:http";
-import {extname, join, resolve, sep} from "node:path";
+import {dirname, extname, join, resolve, sep} from "node:path";
 import {fileURLToPath} from "node:url";
+import {createRequire} from "node:module";
 import {WebSocket, WebSocketServer} from "ws";
 
 import {DEFAULT_SOURCE, oscTimetag, packFrame} from "./frame.mjs";
@@ -52,8 +53,23 @@ const SHARED_PREFIX = "/shared/";
 /**
  * The surface draws the objects of a table as the things they stand for, which is the picture
  * the table itself draws: the plain JavaScript of the kit, which both of them read.
+ *
+ * The kit is resolved and not guessed at. A relative path into a sibling directory is the layout
+ * of this repository and not the layout of a `node_modules` somebody installed the simulator
+ * into. It is also optional: the simulator drives an application which is not of this repository
+ * just as readily, and such an application has no reason to carry the kit. Without it the
+ * surface draws its objects as plain shapes, which is what `glyph.mjs` of the control page falls
+ * back to, and says so once on startup rather than failing to serve a page.
  */
-const KIT_ROOT = resolve(ROOT, "..", "tui-kit", "src");
+const KIT_ROOT = kitRoot();
+
+function kitRoot() {
+  try {
+    return join(dirname(createRequire(import.meta.url).resolve("@tui-core/kit/package.json")), "src");
+  } catch {
+    return undefined;
+  }
+}
 const KIT_PREFIX = "/kit/";
 
 const CONTENT_TYPES = {
@@ -66,7 +82,7 @@ const CONTENT_TYPES = {
   ".svg": "image/svg+xml",
 };
 
-const USAGE = `The TUIO simulator of pkpdsim-tui.
+const USAGE = `The TUIO simulator of tui-core.
 
   npm run simulator                                      the simulator, as it is
   node packages/simulator/src/server.mjs <options>  with options, said directly
@@ -142,6 +158,8 @@ function fileOf(url) {
   const path = decodeURIComponent(new URL(url, "http://localhost").pathname);
   const shared = path.startsWith(SHARED_PREFIX);
   const kit = path.startsWith(KIT_PREFIX);
+  // No kit installed, so there is nothing at /kit/ to serve and the page draws plain shapes.
+  if (kit && KIT_ROOT === undefined) return null;
   const root = shared ? SHARED_ROOT : kit ? KIT_ROOT : PAGE_ROOT;
   const relative = shared
     ? path.slice(SHARED_PREFIX.length)
