@@ -99,6 +99,33 @@ The tag starts `ci.yml` once more on the tagged tree. When the checks pass it cr
 
 Check the version before pushing: a tag can be neither moved nor deleted.
 
+### The first publish of a package
+
+A package npm has never seen cannot be published by this repository, because a trusted
+publisher can only be named on a package which already exists: npm has no pending publisher, as
+PyPI does. So the first version of a new package is published by hand, from a checkout, by
+somebody with the rights to it:
+
+```bash
+npm publish --workspace @tui-core/<name> --access public
+```
+
+That asks for a one-time password, and npm asks for it through the browser, so the command has
+to run in a terminal it can wait on. Piped into anything, it fails at once with `EOTP` and
+explains nothing about why.
+
+Then, and only when the next release is near, name this repository as the trusted publisher of
+each package:
+
+```bash
+npm trust github @tui-core/<name> --file ci.yml --repo matthiaskoenig/tui-core --allow-publish
+```
+
+After that `ci.yml` publishes through OIDC on a tag, with no token and no one-time password
+anywhere. The timing matters: a trusted publisher which does not complete a publish within two
+days of being named expires and can no longer be used or edited. Name it as part of cutting a
+release, not before one.
+
 ## Conventions
 
 - An application never learns which input it is drawing. Everything a table reads goes through `TableInput`, which the tracker and the mouse both implement.
