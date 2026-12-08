@@ -3,7 +3,7 @@
  * it carries.
  */
 
-import {signedAngle, TWO_PI} from "./angle.ts";
+import {signedAngle, TWO_PI} from "./angle";
 
 export type RoleScale = "linear" | "log";
 

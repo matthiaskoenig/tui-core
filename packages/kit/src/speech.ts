@@ -10,7 +10,7 @@
  * and still says everything on a machine which was never given the clips.
  */
 
-import type {Locale, Voice} from "./voice.ts";
+import type {Locale, Voice} from "./voice";
 
 /** The language each locale is read in, as a browser names a voice. */
 const SPOKEN: Record<Locale, string> = {en: "en-GB", de: "de-DE", es: "es-ES"};

@@ -3,9 +3,9 @@
  * value it carries, and which objects the table does not know.
  */
 
-import {roleForMarker, valueFromAngle} from "./roles.ts";
-import type {TokenRole} from "./roles.ts";
-import type {TableToken} from "./types.ts";
+import {roleForMarker, valueFromAngle} from "./roles";
+import type {TokenRole} from "./roles";
+import type {TableToken} from "./types";
 
 /** The object of each role, where the one put down last wins. */
 export function winningTokens(

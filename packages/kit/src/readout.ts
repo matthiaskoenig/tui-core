@@ -3,11 +3,11 @@
  * sentence which says what it is, which a hover or a finger resting on it opens.
  */
 
-import {formatDelta, formatNumber} from "./format.ts";
-import {shows} from "./voice.ts";
-import type {Level, Voice} from "./voice.ts";
-import {svg} from "./svg.ts";
-import type {Viewport} from "./types.ts";
+import {formatDelta, formatNumber} from "./format";
+import {shows} from "./voice";
+import type {Level, Voice} from "./voice";
+import {svg} from "./svg";
+import type {Viewport} from "./types";
 
 /** One number of the band, read out of whatever the application solved. */
 export interface StatDefinition<T> {

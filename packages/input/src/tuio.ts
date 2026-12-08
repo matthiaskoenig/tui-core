@@ -4,12 +4,12 @@ import {Tuio11Client, Tuio20Client} from "tuio-client";
 import type {Tuio11Blob, Tuio11Cursor, Tuio11Object, Tuio20Object, TuioTime} from "tuio-client";
 import {
   applyTuioObject, emptySnapshot, removeTuioObject, sensorFromDim, withSensor,
-} from "./snapshot.ts";
-import type {TuioObjectLike} from "./snapshot.ts";
+} from "./snapshot";
+import type {TuioObjectLike} from "./snapshot";
 import {
   DEFAULT_TUIO_HOST, DEFAULT_TUIO_PATH, DEFAULT_TUIO_PORT, WebsocketTuioReceiver,
-} from "./receiver.ts";
-import type {TableInput, TableListener, TableSnapshot, TableStatus} from "./types.ts";
+} from "./receiver";
+import type {TableInput, TableListener, TableSnapshot, TableStatus} from "./types";
 
 /** The versions of TUIO an application can be pointed at. */
 export const TUIO_VERSIONS = ["2.0", "1.1"] as const;

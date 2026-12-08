@@ -1,0 +1,18 @@
+{
+  "name": "@tui-core/example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The example application of tui-core: one scene, one dial, one object read from where it lies, and the whole chrome of the kit around them",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tui-core/input": "^0.1.0",
+    "@tui-core/kit": "^0.1.0"
+  },
+  "license": "MIT",
+  "author": "Matthias König"
+}

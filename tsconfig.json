@@ -4,6 +4,10 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    // The workspace resolves a package of its own to its source, so one `tsc` checks everything
+    // and nothing has to be built first. A consumer of the tarball sets no condition and gets
+    // `dist` with the `.d.ts` beside it.
+    "customConditions": ["development"],
     "moduleDetection": "force",
     "types": ["vite/client", "node"],
     "strict": true,

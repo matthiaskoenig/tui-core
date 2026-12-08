@@ -12,7 +12,7 @@
  * nobody embeds posts nothing at all.
  */
 
-import type {Voice} from "./voice.ts";
+import type {Voice} from "./voice";
 
 /** The name of the protocol, which keeps these messages apart from everybody else's. */
 export const MIRROR_SOURCE = "pkpdsim-tui";

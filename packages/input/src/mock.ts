@@ -4,10 +4,10 @@
  * interface as a tracker, so an application cannot tell the difference.
  */
 
-import {wrapAngle} from "./angle.ts";
-import {applyTuioObject, emptySnapshot, removeTuioObject} from "./snapshot.ts";
-import type {TuioObjectLike} from "./snapshot.ts";
-import type {SensorSize, TableInput, TableListener, TableSnapshot, TableStatus} from "./types.ts";
+import {wrapAngle} from "./angle";
+import {applyTuioObject, emptySnapshot, removeTuioObject} from "./snapshot";
+import type {TuioObjectLike} from "./snapshot";
+import type {SensorSize, TableInput, TableListener, TableSnapshot, TableStatus} from "./types";
 
 export interface MockTableInputOptions {
   /** The element the gestures are read from, which is the surface of the application. */

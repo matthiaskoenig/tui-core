@@ -9,9 +9,9 @@
  * markup of a page and in the scene of an SVG alike. What is said stands in `data-say` on it.
  */
 
-import {normalizeSpeech, speechFor} from "./speech.ts";
-import type {Voice} from "./voice.ts";
-import {words} from "./words.ts";
+import {normalizeSpeech, speechFor} from "./speech";
+import type {Voice} from "./voice";
+import {words} from "./words";
 
 /** The speaker, in a box of 24 by 24: the cone, and two waves coming off it. */
 export const SAY_PATH = "M4 9.2h3.4L12 5.2v13.6l-4.6-4H4z";

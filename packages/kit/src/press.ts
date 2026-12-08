@@ -18,7 +18,7 @@
  * This is the press of the whole application: the first screen, the body and every table.
  */
 
-import {surfaceScale} from "./surface.ts";
+import {surfaceScale} from "./surface";
 
 /**
  * A finger of the table, in the pixels of the glass: the space `document.elementFromPoint` is

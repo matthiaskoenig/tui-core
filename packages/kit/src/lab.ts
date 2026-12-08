@@ -9,7 +9,7 @@
  * keeps clear of the room this takes (`LAB_ROOM`).
  */
 
-import type {Voice} from "./voice.ts";
+import type {Voice} from "./voice";
 
 /** How much room the block takes at the bottom edge, which the scene of a table keeps clear. */
 export const LAB_ROOM = 104;

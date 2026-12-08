@@ -5,8 +5,8 @@
  */
 
 import type {TokenRole} from "@tui-core/input";
-import type {Locale, Phrase, Voice} from "./voice.ts";
-import {LOCALE_NAMES} from "./voice.ts";
+import type {Locale, Phrase, Voice} from "./voice";
+import {LOCALE_NAMES} from "./voice";
 
 export interface KitCopy {
   /** The button which leaves a table. */

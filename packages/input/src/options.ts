@@ -24,9 +24,9 @@
  * its own address, the machine of the exhibition, in the panel and in every sentence about it.
  */
 
-import {DEFAULT_TUIO_HOST, DEFAULT_TUIO_PATH, DEFAULT_TUIO_PORT} from "./receiver.ts";
-import {DEFAULT_TUIO_VERSION, TUIO_VERSIONS} from "./tuio.ts";
-import type {TuioVersion} from "./tuio.ts";
+import {DEFAULT_TUIO_HOST, DEFAULT_TUIO_PATH, DEFAULT_TUIO_PORT} from "./receiver";
+import {DEFAULT_TUIO_VERSION, TUIO_VERSIONS} from "./tuio";
+import type {TuioVersion} from "./tuio";
 
 export interface TrackerOptions {
   /** Whether the page asked for a tracker at all, rather than for the mouse. */

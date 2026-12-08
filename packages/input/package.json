@@ -5,6 +5,7 @@
   "description": "TUIO 2.0 tokens and pointers as a table snapshot, with the role, angle and target vocabulary of a tangible application",
   "exports": {
     ".": {
+      "development": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
@@ -33,7 +34,7 @@
   "author": "Matthias König",
   "repository": {
     "type": "git",
-    "url": "https://github.com/matthiaskoenig/tui-core.git"
+    "url": "git+https://github.com/matthiaskoenig/tui-core.git"
   },
   "engines": {
     "node": ">=22"

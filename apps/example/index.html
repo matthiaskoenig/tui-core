@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="The example application of tui-core: a dial whose angle is its value and an object which is read from where it lies, on one surface, over TUIO and the mouse.">
+  <title>The example table | tui-core</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%23007c78'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='8'%20fill='none'%20stroke='white'%20stroke-width='2'/%3E%3Cpath%20d='M16%2016L22%2011'%20fill='none'%20stroke='white'%20stroke-width='2'%20stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main id="surface" class="surface" aria-label="The tui-core example table">
+    <svg id="scene" class="scene" aria-hidden="true"></svg>
+    <div id="chrome" class="chrome"></div>
+    <div id="boot" class="boot" role="status">
+      <h1>The example table</h1>
+      <p id="boot-message">Loading the example...</p>
+    </div>
+  </main>
+  <noscript>This table application needs JavaScript.</noscript>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

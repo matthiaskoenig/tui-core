@@ -5,12 +5,12 @@
  * not only a number on the card beside it.
  */
 
-import {clamp} from "./format.ts";
-import {fillOf, ICONS, vesselPaths} from "./icons.mjs";
-import type {GlyphKind} from "./icons.d.mts";
-import {attributes, clear, svg} from "./svg.ts";
+import {clamp} from "./format";
+import {fillOf, ICONS, vesselPaths} from "@tui-core/kit/icons.mjs";
+import type {GlyphKind} from "@tui-core/kit/icons.mjs";
+import {attributes, clear, svg} from "./svg";
 
-export type {GlyphKind} from "./icons.d.mts";
+export type {GlyphKind} from "@tui-core/kit/icons.mjs";
 
 export interface TokenGlyph {
   readonly kind: GlyphKind;

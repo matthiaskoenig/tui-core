@@ -11,11 +11,11 @@
 
 import {MOCK_SOURCE} from "@tui-core/input";
 import type {TableStatus} from "@tui-core/input";
-import type {ChoiceGroup} from "./chrome.ts";
-import {ICONS} from "./icons.mjs";
-import type {GlyphKind} from "./icons.mjs";
-import type {Voice} from "./voice.ts";
-import {words} from "./words.ts";
+import type {ChoiceGroup} from "./chrome";
+import {ICONS} from "@tui-core/kit/icons.mjs";
+import type {GlyphKind} from "@tui-core/kit/icons.mjs";
+import type {Voice} from "./voice";
+import {words} from "./words";
 
 /**
  * The picture of an option: an object of a table, a flag, one of the three audiences, or one of

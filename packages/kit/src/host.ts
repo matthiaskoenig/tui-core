@@ -4,8 +4,8 @@
  * what lets the body, the circulation, the liver and the drug be one deployment and one port.
  */
 
-import type {GlyphKind} from "./glyph.ts";
-import type {Voice} from "./voice.ts";
+import type {GlyphKind} from "./glyph";
+import type {Voice} from "./voice";
 
 /** The colour and the picture a table is known by, from the card which opens it. */
 export interface TableMark {
