@@ -159,6 +159,59 @@ function axisTicks(low: number, high: number): readonly number[] {
   return ticks.length >= 2 ? ticks : [low, high];
 }
 
+/** Between two labels of the column at the end of the courses, which is one line of them. */
+const LABEL_GAP = 19;
+
+/**
+ * Where the column of labels at the end of the courses stands, from where each of them would
+ * like to stand: just above the point it belongs to.
+ *
+ * Two courses which run into each other carry their labels into each other as well, and a drug
+ * on its way out of a body is three courses doing exactly that. Labels which have run together
+ * are one block, and a block stands above the highest of the points in it: above the lowest of
+ * them, which is where each label alone would like to be, the curve of every course over it
+ * runs straight through the block. The labels of a block keep the order of their points, which
+ * is how a reader tells which course is which; a column sorted any other way says the wrong
+ * thing about the picture beside it.
+ *
+ * A column taller than the room it has is pushed back down from the top, where the labels end
+ * up as far apart as the room allows and no further. The answer is in the order it was asked
+ * in, one y for each point.
+ */
+export function labelColumn(
+  wanted: readonly number[], room: {readonly top: number; readonly bottom: number}, gap: number,
+): readonly number[] {
+  // From the lowest label upwards, because the room below a block is what it is pushed out of.
+  const asked = wanted.map((y, index) => ({y, index})).sort((a, b) => b.y - a.y);
+  const placed = [...wanted];
+  let ceiling = room.bottom;
+  let first = 0;
+  while (first < asked.length) {
+    // The block which starts here: every label which would be pushed by the one under it, and
+    // the highest point of all of them, which is what the block ends up standing above.
+    let last = first;
+    let bottom = asked[first]?.y ?? 0;
+    while (last + 1 < asked.length && (asked[last + 1]?.y ?? 0) > bottom - (last + 1 - first) * gap) {
+      last += 1;
+      bottom = Math.min(bottom, asked[last]?.y ?? 0);
+    }
+    bottom = Math.min(bottom, ceiling);
+    for (let step = first; step <= last; step += 1) {
+      const one = asked[step];
+      if (one !== undefined) placed[one.index] = bottom - (step - first) * gap;
+    }
+    ceiling = bottom - (last - first + 1) * gap;
+    first = last + 1;
+  }
+  let floor = room.top;
+  for (const one of [...asked].reverse()) {
+    const y = Math.min(Math.max(placed[one.index] ?? 0, floor), room.bottom);
+    placed[one.index] = y;
+    floor = y + gap;
+  }
+  return placed;
+}
+
 export function createPlot(parent: SVGSVGElement, traceDefinitions: readonly PlotTrace[]): Plot {
   const root = svg("g", {class: "layer layer--plot"}, parent);
   const frame = svg("path", {class: "plot-axis", d: ""}, root);
@@ -235,7 +288,7 @@ export function createPlot(parent: SVGSVGElement, traceDefinitions: readonly Plo
       // Where the courses write their value at the cursor, which is sorted out once every
       // course has been drawn: two courses which happen to meet would write over each other.
       const labels: {element: SVGTextElement; y: number}[] = [];
-      traceDefinitions.forEach((trace, order) => {
+      traceDefinitions.forEach(trace => {
         const visual = traces.get(trace.id);
         if (visual === undefined) return;
         const factor = trace.factor ?? 1;
@@ -309,30 +362,24 @@ export function createPlot(parent: SVGSVGElement, traceDefinitions: readonly Plo
         }
         attributes(visual.dot, {opacity: 1, cx: xOf(times[row] ?? 0), cy: yOf(value)});
         const left = xOf(times[row] ?? 0) < box.x + box.width * 0.6;
-        // Two courses that sit at the same height would write over each other, so the labels
-        // of the courses are stacked in the order they were declared in.
-        // A course which runs along the top of the plot would write its label over the time of
-        // the cursor, which stands above the box, so the labels stay inside the box.
-        const label = Math.max(box.y + 14, yOf(value) - 12 - order * 19);
+        // Every label stands just above the point it belongs to, so which course is which is
+        // read from where its label is. Two which have run into each other are pushed apart
+        // once every course has been measured.
         attributes(visual.value, {
-          x: xOf(times[row] ?? 0) + (left ? 12 : -12), y: label,
+          x: xOf(times[row] ?? 0) + (left ? 12 : -12),
           "text-anchor": left ? "start" : "end",
         });
         visual.value.textContent = `${trace.label} ${formatNumber(value, trace.digits ?? 2)} ${trace.unit}`;
-        labels.push({element: visual.value, y: label});
+        labels.push({element: visual.value, y: yOf(value) - 12});
       });
 
-      // Two courses which run into each other carry their labels into each other as well, and
-      // the order they were declared in is no help when the values have crossed. They are
-      // pushed apart downwards, from the highest one, and kept inside the box.
-      const gap = 19;
-      labels.sort((a, b) => a.y - b.y);
-      let floor = box.y + 14;
-      for (const label of labels) {
-        const y = Math.min(Math.max(label.y, floor), box.y + box.height - 4);
-        attributes(label.element, {y});
-        floor = y + gap;
-      }
+      // A course which runs along the top of the plot would write its label over the time of
+      // the cursor, which stands above the box, so the labels stay inside it.
+      const placed = labelColumn(
+        labels.map(one => one.y), {top: box.y + 14, bottom: box.y + box.height - 4}, LABEL_GAP);
+      labels.forEach((label, index) => {
+        attributes(label.element, {y: placed[index] ?? label.y});
+      });
 
       const x = xOf(view.cursor);
       attributes(cursor, {x1: x, y1: box.y, x2: x, y2: box.y + box.height});

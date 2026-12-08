@@ -33,4 +33,6 @@ A table has no mouse. `createPress` reads the fingers of the tracker and presses
 
 One finger is one press. The screen which answers a press is drawn while the finger that made it is still on the glass, and a finger which could press again would choose from that screen before the visitor has seen it: a single touch on the first screen of a table took the language and the reading level behind it. A finger presses nothing more until it has been lifted, however the drawing under it changes.
 
+`createPlot` draws the courses of a solve, and each course writes its value where the cursor crosses it. A label stands just above the point it belongs to, so which course is which is read from where its label is; labels which have run into each other are one block, and the block stands above the highest of the points in it, because a block standing above the lowest has the curves of the others running through it.
+
 `createInfo` opens the note of anything carrying `data-info` when a finger rests on it, and places the note under that element, or above it where there is no room. A drawing whose elements stand among each other says so with `data-info-clear` on the group: the note is then given the room around the whole of it rather than around the one element, because a note under one segment of a liver lands on the next segment, which is the map the visitor is reading.
