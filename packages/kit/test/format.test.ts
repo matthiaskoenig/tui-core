@@ -28,6 +28,15 @@ describe("describeArc", () => {
   it("marks an arc of more than half a turn as the large one", () => {
     expect(describeArc(0, 0, 10, 0, 200)).toMatch(/A 10 10 0 1 1 /);
   });
+
+  it("draws a whole turn as two arcs, because one arc back to its own start draws nothing", () => {
+    // A dial whose range is -180 to 180 asks for the whole circle, and the two ends of it are
+    // the same point. SVG draws no arc at all between a point and itself, so the track of such
+    // a dial was missing and the needle stood on nothing.
+    const whole = describeArc(0, 0, 10, -180, 180);
+    expect(whole.match(/A /g)).toHaveLength(2);
+    expect(describeArc(0, 0, 10, 0, 90).match(/A /g)).toHaveLength(1);
+  });
 });
 
 describe("formatNumber", () => {

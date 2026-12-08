@@ -1,4 +1,3 @@
-import {fileURLToPath} from "node:url";
 import {defineConfig} from "vite";
 import type {ProxyOptions} from "vite";
 
@@ -48,28 +47,20 @@ const proxy: Record<string, ProxyOptions> = TRACKER_URL === null ? {} : {
   },
 };
 
-/** A module of this repository, by the name a consumer of the published package imports. */
-function source(path: string): string {
-  return fileURLToPath(new URL(path, import.meta.url));
-}
-
 export default defineConfig({
   // The page is served from a file path as often as from a server, so every asset is
   // referenced relatively.
   base: "./",
   resolve: {
-    alias: [
-      // The two packages are read from their source here, and only here: the published entry of
-      // each is its `dist`, which exists after `npm run build`, and an example which could not
-      // be started before a build is an example nobody runs. The stylesheet and `icons.mjs` are
-      // files of the package either way, so they are reached through its `exports` like a
-      // consumer reaches them. The names are matched whole, so `@tui-core/kit/table.css` is
-      // left alone.
-      {find: /^@tui-core\/kit$/u, replacement: source("../../packages/kit/src/index.ts")},
-      {find: /^@tui-core\/input$/u, replacement: source("../../packages/input/src/index.ts")},
+    // The development server reads the two packages from their source, through the
+    // `development` condition of their own `exports`, so the example starts in a clean clone
+    // and a change to the kit is on the page at once. The build sets no such condition and
+    // reads the `dist` of each with the types beside it, which is what a consumer installs: the
+    // example is built here exactly as somebody else would build against the tarball.
+    alias: {
       // `tuio-client` declares itself an ES module but points `main` at its CommonJS bundle.
-      {find: "tuio-client", replacement: "tuio-client/dist/tuio-client.es.js"},
-    ],
+      "tuio-client": "tuio-client/dist/tuio-client.es.js",
+    },
   },
   build: {
     target: "es2023",

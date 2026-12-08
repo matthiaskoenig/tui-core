@@ -18,7 +18,16 @@ export function describeArc(
   const from = polarPoint(cx, cy, radius, fromDegrees);
   const to = polarPoint(cx, cy, radius, toDegrees);
   const sweep = toDegrees >= fromDegrees ? 1 : 0;
-  const large = Math.abs(toDegrees - fromDegrees) > 180 ? 1 : 0;
+  const turn = Math.abs(toDegrees - fromDegrees);
+  // A whole turn ends where it began, and SVG draws nothing at all between a point and itself:
+  // the ring of a dial whose range is -180 to 180 was simply missing. Two half arcs draw it.
+  if (turn >= 360) {
+    const half = polarPoint(cx, cy, radius, fromDegrees + 180);
+    return `M ${from.x.toFixed(2)} ${from.y.toFixed(2)} `
+      + `A ${radius} ${radius} 0 0 ${sweep} ${half.x.toFixed(2)} ${half.y.toFixed(2)} `
+      + `A ${radius} ${radius} 0 0 ${sweep} ${from.x.toFixed(2)} ${from.y.toFixed(2)}`;
+  }
+  const large = turn > 180 ? 1 : 0;
   return `M ${from.x.toFixed(2)} ${from.y.toFixed(2)} `
     + `A ${radius} ${radius} 0 ${large} ${sweep} ${to.x.toFixed(2)} ${to.y.toFixed(2)}`;
 }
