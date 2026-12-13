@@ -16,6 +16,12 @@
  * So a table lays itself out in `surfaceViewport()`, not in the window. What stays in the pixels
  * of the glass is what the glass itself measures: a finger of the tracker, the box of an element
  * and the note the info layer puts beside it.
+ *
+ * The surface is never smaller than 1920 by 1080 in its own pixels, whatever the window: the
+ * stylesheet scales it to fit the window and puts no floor under that. A floor of ten pixels of
+ * text once kept the page readable in a small window, and handed a table on a phone a surface of
+ * 624 by 1350 instead, into which no scene fits: the panel lay over the body and the cards hung
+ * off the edge of the glass. A small window is a small table, and still the whole of one.
  */
 
 import type {Viewport} from "./types.js";
@@ -26,10 +32,84 @@ export const SURFACE: Viewport = {width: 1920, height: 1080};
 /** The size of the text of the page on that surface, which the stylesheet scales from. */
 export const SURFACE_TEXT = 16;
 
-/** The window itself, in the pixels of the glass. */
+/**
+ * When the surface is turned a quarter: a phone or a tablet held upright.
+ *
+ * Every table is drawn across, 1920 by 1080, with the panel at one edge, the body in the middle
+ * and the cards at the other edge. A window which is taller than it is wide cannot carry that
+ * at a size anybody can read: 390 by 844 is a surface of 1920 by 4154 at a fifth of its size,
+ * with the body stretched down a strip in the middle. So a screen held upright shows the
+ * surface across its long side, as a phone shows a film, and the visitor turns the phone to
+ * read it. A phone which turns its page by itself never meets this, because turned it is no
+ * longer upright.
+ *
+ * It is a phone or a tablet and not any tall window: a window beside the simulator on a laptop
+ * is taller than it is wide as well, and the screen of a laptop cannot be turned. The
+ * stylesheet turns the surface under the same query, `@media` of this very string, which is
+ * what keeps the drawing and the page turned together.
+ */
+export const TURN_QUERY = "(orientation: portrait) and (hover: none) and (pointer: coarse)";
+
+/** Whether the surface is turned a quarter on this screen, see `TURN_QUERY`. */
+export function surfaceTurned(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia(TURN_QUERY).matches;
+}
+
+/**
+ * The surface in the pixels of the glass: the window, or the window across when the surface is
+ * turned a quarter, because then the long side of the window is the width of the surface.
+ */
 export function windowViewport(): Viewport {
   if (typeof window === "undefined") return SURFACE;
-  return {width: window.innerWidth, height: window.innerHeight};
+  return surfaceTurned()
+    ? {width: window.innerHeight, height: window.innerWidth}
+    : {width: window.innerWidth, height: window.innerHeight};
+}
+
+/** A point, in the pixels of the glass or of the surface. */
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The box of an element on the surface, the way `getBoundingClientRect` gives one on the glass. */
+export interface SurfaceBox {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Where a point of the surface is on the glass. The two are one space until the surface is
+ * turned: turned, the top edge of the surface runs down the right side of the window.
+ */
+export function glassPoint(point: Point): Point {
+  if (!surfaceTurned()) return point;
+  return {x: window.innerWidth - point.y, y: point.x};
+}
+
+/**
+ * Where a point of the glass is on the surface: what `clientX` and `clientY` of an event, and
+ * anything else the browser measures, are once the surface is turned.
+ */
+export function surfacePoint(point: Point): Point {
+  if (!surfaceTurned()) return point;
+  return {x: point.y, y: window.innerWidth - point.x};
+}
+
+/** The box the browser measured on the glass, as it lies on the surface. */
+export function surfaceBox(box: SurfaceBox): SurfaceBox {
+  if (!surfaceTurned()) {
+    const {left, top, right, bottom, width, height} = box;
+    return {left, top, right, bottom, width, height};
+  }
+  const left = box.top;
+  const top = window.innerWidth - box.right;
+  return {left, top, right: left + box.height, bottom: top + box.width, width: box.height, height: box.width};
 }
 
 /**

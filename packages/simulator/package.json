@@ -1,6 +1,6 @@
 {
   "name": "@tui-core/simulator",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "description": "A TUIO 2.0 tracker for development: a control surface in a browser page and the bundles of a tracker on a WebSocket",
   "exports": {
@@ -38,7 +38,7 @@
     "node": ">=22"
   },
   "peerDependencies": {
-    "@tui-core/kit": "^0.1.0"
+    "@tui-core/kit": "^0.2.0"
   },
   "peerDependenciesMeta": {
     "@tui-core/kit": {

@@ -17,8 +17,19 @@ Import `@tui-core/kit/table.css` once for the stylesheet. The icons are `@tui-co
 A table is drawn on one surface, 1920 by 1080, and scaled to the glass in front of the visitor: a 4K table is that surface at twice the size, a laptop is it at its own size, and a window somebody made smaller is it smaller. How large the surface is is said in one place, the stylesheet of the kit, as the size of the text of the page:
 
 ```css
-font-size: max(10px, calc(16 * min(100vw / 1920, 100vh / 1080)));
+font-size: calc(16 * min(100vw / 1920, 100vh / 1080));
 ```
+
+There is no floor under it. Whatever the window, the surface is at least 1920 by 1080 in its own pixels, because that is what every scene is laid out for; a small window is a small table, and still the whole of one. A floor of ten pixels used to keep a small window readable and handed a phone a surface of 624 by 1350 instead, with the panel over the body and the cards off the glass.
+
+A phone or a tablet held upright shows the surface turned a quarter, across its long side, and the visitor turns it to read, as a phone shows a film. A table is drawn across, and 390 by 844 cannot carry it upright at a size anybody reads. The query is `TURN_QUERY`, `(orientation: portrait) and (hover: none) and (pointer: coarse)`: a tall window of a laptop, beside the simulator, is not turned, because its screen cannot be. The stylesheet turns the `.surface` under that `@media` query and the kit reads the same string, so the drawing and the page turn together:
+
+- `windowViewport()` is the window across while the surface is turned, so `surfaceViewport()` and every scene laid out in it are laid out across the long side without knowing about the turn.
+- `pointerPoints` and `tokenPoints` put a finger where the surface has the thing it touches on the turned glass, and the note of the info layer is placed on the surface.
+- `surfacePoint` and `surfaceBox` turn a point of an event and a box the browser measured onto the surface, for a screen which reads where along an element a finger is, such as a slider; `glassPoint` is the way back.
+- `createMockTableInput` of `@tui-core/input` reads the element it listens on through every transform of it and of the elements it lies in, `surfaceFraction`, so a mouse or a finger lands on what the table drew under it.
+
+A card which must stay on the glass is held to `var(--glass-width)` rather than to `100vw`, which is the width of the glass under the surface in either case.
 
 Two rules follow from that, and a table which breaks either of them is a table which looks right on the machine it was written on and wrong on the glass:
 

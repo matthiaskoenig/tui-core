@@ -6,7 +6,7 @@ export type {Anchor, Point} from "./hit-test.js";
 export {
   MARKER_IDS, markerIds, markerOf, markersOn, parseMarkerIds, rolesOn,
 } from "./markers.js";
-export {createMockTableInput, MOCK_SOURCE} from "./mock.js";
+export {createMockTableInput, MOCK_SOURCE, surfaceFraction} from "./mock.js";
 export type {MockTableInput, MockTableInputOptions} from "./mock.js";
 export {
   DEFAULT_TUIO_HOST, DEFAULT_TUIO_PATH, DEFAULT_TUIO_PORT, WebsocketTuioReceiver,
