@@ -4,9 +4,11 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {ABSOLUTE_SPAN} from "@tui-core/input";
+import {ABSOLUTE_SPAN, valueFromAngle} from "@tui-core/input";
 import type {TokenRole} from "@tui-core/input";
-import {BAND, bandOf} from "../src/tokens.ts";
+import {formatNumber} from "../src/format.ts";
+import {arrowOf, BAND, bandOf, changeOf} from "../src/tokens.ts";
+import type {TokenCard} from "../src/tokens.ts";
 
 const STOP = ABSOLUTE_SPAN * 180;
 
@@ -79,5 +81,50 @@ describe("the band of an object", () => {
     expect(bandOf(twist, 40).from).toBeCloseTo(0, 6);
     expect(bandOf(twist, -40).rising).toBe(false);
     expect(bandOf(undefined, 40).from).toBeCloseTo(0, 6);
+  });
+});
+
+/** The tablet of the glimepiride table: half a milligram to eight, four at the detent. */
+const tablet: TokenRole = {
+  id: "dose", label: "The tablet", description: "", unit: "mg", markers: [1],
+  min: 0.5, max: 8, reference: 4, mode: "absolute", scale: "linear", turns: 1,
+};
+
+/** The card of the tablet at an angle, written to a tenth of a milligram as that table does. */
+function tabletCard(degrees: number): TokenCard {
+  const written = (value: number): string => `${formatNumber(value, 1)} mg`;
+  return {
+    kind: "dial", title: tablet.label, note: "",
+    value: written(valueFromAngle(tablet, degrees * Math.PI / 180)),
+    reference: written(tablet.reference),
+  };
+}
+
+describe("the change an object wears", () => {
+  // A degree off the detent is 3.98 mg, which the card writes as 4.0 mg: an arrow pointing
+  // down beside it says the dose went down while the number says it did not.
+  it("is nothing while the card writes the value it writes at the reference", () => {
+    const card = tabletCard(-1);
+    expect(card.value).toBe("4.0 mg");
+    expect(bandOf(tablet, -1).to).not.toBe(bandOf(tablet, -1).from);
+    expect(changeOf(card, bandOf(tablet, -1))).toBe("none");
+    expect(arrowOf(changeOf(card, bandOf(tablet, -1)))).toBe("");
+  });
+
+  it("points the way the object was turned once the value it writes has changed", () => {
+    const down = tabletCard(-30);
+    const up = tabletCard(30);
+    expect(down.value).not.toBe("4.0 mg");
+    expect(changeOf(down, bandOf(tablet, -30))).toBe("down");
+    expect(changeOf(up, bandOf(tablet, 30))).toBe("up");
+    expect(arrowOf("down")).toBe("\u2193\u2009");
+    expect(arrowOf("up")).toBe("\u2191\u2009");
+  });
+
+  // An object which carries its value in its position, or a marker no role claims, was never
+  // turned from anything.
+  it("is nothing on a card which is not a dial", () => {
+    const plain: TokenCard = {kind: "plain", title: "Probe", value: "12 %", note: ""};
+    expect(changeOf(plain, bandOf(undefined, 90))).toBe("none");
   });
 });
