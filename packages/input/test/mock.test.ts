@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {beforeEach, describe, expect, it} from "vitest";
-import {createMockTableInput} from "../src/mock.ts";
+import {createMockTableInput, surfaceFraction} from "../src/mock.ts";
 import type {TableSnapshot} from "../src/types.ts";
 
 let element: HTMLElement;
@@ -103,5 +103,69 @@ describe("createMockTableInput", () => {
     input.connect();
     expect(() => input.lift(123)).not.toThrow();
     expect(input.snapshot.tokens.size).toBe(0);
+  });
+});
+
+/**
+ * A phone held upright, 390 by 844, whose surface the kit turns a quarter: the surface is 844
+ * by 390 in its own pixels and its top edge runs down the right side of the glass.
+ */
+function turn(surface: HTMLElement): void {
+  surface.style.transform = "matrix(0, 1, -1, 0, 390, 0)";
+  Object.defineProperty(surface, "offsetWidth", {value: 844, configurable: true});
+  Object.defineProperty(surface, "offsetHeight", {value: 390, configurable: true});
+  surface.getBoundingClientRect = () => ({
+    x: 0, y: 0, left: 0, top: 0, right: 390, bottom: 844, width: 390, height: 844,
+    toJSON: () => ({}),
+  });
+}
+
+describe("a surface turned a quarter", () => {
+  it("is read across, so a finger lands where the table drew what it touches", () => {
+    turn(element);
+    // The top right corner of the glass is the top left corner of the surface, and the bottom
+    // left corner of the glass is its bottom right.
+    expect(surfaceFraction(element, 390, 0)).toEqual({x: 0, y: 0});
+    expect(surfaceFraction(element, 0, 844)).toEqual({x: 1, y: 1});
+    const middle = surfaceFraction(element, 97.5, 211);
+    expect(middle.x).toBeCloseTo(0.25, 9);
+    expect(middle.y).toBeCloseTo(0.75, 9);
+  });
+
+  it("places and drags an object in the pixels of the surface", () => {
+    turn(element);
+    const input = createMockTableInput({element, markers: [1]});
+    input.connect();
+    element.dispatchEvent(pointerEvent("pointermove", 195, 422));
+    element.dispatchEvent(pointerEvent("pointerup", 195, 422));
+    document.dispatchEvent(keyEvent("1"));
+    const [placed] = [...input.snapshot.tokens.values()];
+    expect(placed?.x).toBeCloseTo(0.5, 9);
+    expect(placed?.y).toBeCloseTo(0.5, 9);
+    // 60 pixels down the glass is 60 pixels along the surface, which is inside the reach of a
+    // grab: the object follows the pointer rather than a finger appearing beside it.
+    element.dispatchEvent(pointerEvent("pointerdown", 195, 482));
+    element.dispatchEvent(pointerEvent("pointermove", 195, 633));
+    const [moved] = [...input.snapshot.tokens.values()];
+    expect(moved?.x).toBeCloseTo(0.75, 9);
+    expect(moved?.y).toBeCloseTo(0.5, 9);
+    expect(input.snapshot.pointers.size).toBe(0);
+  });
+
+  // A screen of the table lies in the surface and is not turned itself: it is the surface which
+  // is, and the screen is read through it.
+  it("reads a screen inside the surface through the turn of the surface", () => {
+    element.innerHTML = "<div id=\"screen\"></div>";
+    const screen = document.getElementById("screen") as HTMLElement;
+    turn(element);
+    Object.defineProperty(screen, "offsetWidth", {value: 844, configurable: true});
+    Object.defineProperty(screen, "offsetHeight", {value: 390, configurable: true});
+    screen.getBoundingClientRect = element.getBoundingClientRect;
+    expect(surfaceFraction(screen, 390, 0)).toEqual({x: 0, y: 0});
+    expect(surfaceFraction(screen, 0, 844)).toEqual({x: 1, y: 1});
+  });
+
+  it("is read as it is where it is not transformed", () => {
+    expect(surfaceFraction(element, 250, 400)).toEqual({x: 0.25, y: 0.8});
   });
 });

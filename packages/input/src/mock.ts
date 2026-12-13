@@ -9,6 +9,74 @@ import {applyTuioObject, emptySnapshot, removeTuioObject} from "./snapshot.js";
 import type {TuioObjectLike} from "./snapshot.js";
 import type {SensorSize, TableInput, TableListener, TableSnapshot, TableStatus} from "./types.js";
 
+type Linear = readonly [number, number, number, number];
+
+const IDENTITY: Linear = [1, 0, 0, 1];
+
+/** The linear part of the transform of one element, `[a, b, c, d]` of `matrix(a, b, c, d, e, f)`. */
+function ownLinear(element: Element): Linear {
+  const match = /^matrix\(([^)]*)\)$/.exec(getComputedStyle(element).transform ?? "");
+  if (match === null) return IDENTITY;
+  const [a, b, c, d] = (match[1] ?? "").split(",").map(Number);
+  if (a === undefined || b === undefined || c === undefined || d === undefined) return IDENTITY;
+  if (![a, b, c, d].every(Number.isFinite) || a * d - b * c === 0) return IDENTITY;
+  return [a, b, c, d];
+}
+
+/**
+ * The linear part of everything that transforms an element on its way to the glass: its own
+ * transform and those of the elements it lies in. A screen of a table is drawn in the surface,
+ * and it is the surface which is turned, so the screen is read through the turn of the surface.
+ */
+function linearPart(element: HTMLElement): Linear {
+  if (typeof getComputedStyle !== "function") return IDENTITY;
+  let [a, b, c, d] = IDENTITY;
+  for (let node: Element | null = element; node !== null; node = node.parentElement) {
+    const [na, nb, nc, nd] = ownLinear(node);
+    [a, b, c, d] = [na * a + nc * b, nb * a + nd * b, na * c + nc * d, nb * c + nd * d];
+  }
+  return [a, b, c, d];
+}
+
+/** How large the element is in its own pixels, before any transform of it. */
+function surfaceSize(element: HTMLElement): {width: number; height: number} {
+  if (element.offsetWidth > 0 && element.offsetHeight > 0) {
+    return {width: element.offsetWidth, height: element.offsetHeight};
+  }
+  const rect = element.getBoundingClientRect();
+  return {width: rect.width, height: rect.height};
+}
+
+/**
+ * Where a point of the glass is on the element, as fractions of its width and height.
+ *
+ * The element is read through its transform, so a surface which is turned a quarter, as the kit
+ * turns it on a phone held upright, is read across: the finger at the top right corner of the
+ * glass is at the top left of the surface, which is where the table drew what it touches. The
+ * box the browser measures is the bounds of the transformed element, and the linear part of
+ * the transform says where in that box the corner of the element went.
+ */
+export function surfaceFraction(
+  element: HTMLElement, clientX: number, clientY: number,
+): {x: number; y: number} {
+  const rect = element.getBoundingClientRect();
+  const [a, b, c, d] = linearPart(element);
+  if (a === 1 && b === 0 && c === 0 && d === 1) {
+    return {
+      x: rect.width > 0 ? (clientX - rect.left) / rect.width : 0,
+      y: rect.height > 0 ? (clientY - rect.top) / rect.height : 0,
+    };
+  }
+  const {width, height} = surfaceSize(element);
+  if (width <= 0 || height <= 0) return {x: 0, y: 0};
+  const xs = [0, a * width, c * height, a * width + c * height];
+  const ys = [0, b * width, d * height, b * width + d * height];
+  const px = clientX - (rect.left - Math.min(...xs));
+  const py = clientY - (rect.top - Math.min(...ys));
+  const det = a * d - b * c;
+  return {x: (d * px - c * py) / det / width, y: (a * py - b * px) / det / height};
+}
+
 export interface MockTableInputOptions {
   /** The element the gestures are read from, which is the surface of the application. */
   readonly element: HTMLElement;
@@ -59,13 +127,8 @@ export function createMockTableInput(options: MockTableInputOptions): MockTableI
     for (const listener of listeners) listener(snapshot, status);
   };
 
-  const normalize = (clientX: number, clientY: number): {x: number; y: number} => {
-    const rect = element.getBoundingClientRect();
-    return {
-      x: rect.width > 0 ? (clientX - rect.left) / rect.width : 0,
-      y: rect.height > 0 ? (clientY - rect.top) / rect.height : 0,
-    };
-  };
+  const normalize = (clientX: number, clientY: number): {x: number; y: number} =>
+    surfaceFraction(element, clientX, clientY);
 
   const applyToken = (sessionId: number, marker: number, x: number, y: number, angle: number): void => {
     const object: TuioObjectLike = {
@@ -91,12 +154,12 @@ export function createMockTableInput(options: MockTableInputOptions): MockTableI
   };
 
   const sessionAt = (x: number, y: number): number | null => {
-    const rect = element.getBoundingClientRect();
+    const size = surfaceSize(element);
     let best: number | null = null;
     let bestDistance = grabRadius * grabRadius;
     for (const token of snapshot.tokens.values()) {
-      const dx = (token.x - x) * rect.width;
-      const dy = (token.y - y) * rect.height;
+      const dx = (token.x - x) * size.width;
+      const dy = (token.y - y) * size.height;
       const distance = dx * dx + dy * dy;
       if (distance <= bestDistance) {
         best = token.sessionId;

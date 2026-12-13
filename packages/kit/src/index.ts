@@ -13,7 +13,11 @@ export {ICONS} from "@tui-core/kit/icons.mjs";
 export type {Glyph, GlyphKind, TokenGlyph} from "./glyph.js";
 export type {TableApp, TableHost, TableIndividual, TableMark} from "./host.js";
 export {createLab, LAB_ROOM} from "./lab.js";
-export {SURFACE, SURFACE_TEXT, surfaceScale, surfaceViewport, windowViewport} from "./surface.js";
+export {
+  glassPoint, SURFACE, SURFACE_TEXT, surfaceBox, surfacePoint, surfaceScale, surfaceTurned,
+  surfaceViewport, TURN_QUERY, windowViewport,
+} from "./surface.js";
+export type {Point, SurfaceBox} from "./surface.js";
 export type {Lab, LabOptions} from "./lab.js";
 export {createMirror, MIRROR_SOURCE} from "./mirror.js";
 export type {Mirror, MirroredObject, MirrorState} from "./mirror.js";
