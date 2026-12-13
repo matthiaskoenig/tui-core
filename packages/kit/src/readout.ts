@@ -3,6 +3,7 @@
  * sentence which says what it is, which a hover or a finger resting on it opens.
  */
 
+import {fitText} from "./fit.js";
 import {formatDelta, formatNumber} from "./format.js";
 import {shows} from "./voice.js";
 import type {Level, Voice} from "./voice.js";
@@ -40,49 +41,10 @@ interface StatElements {
   readonly delta: SVGTextElement;
 }
 
-/** How wide a piece of text is, or zero where nothing is rendered yet. */
-function widthOf(element: SVGTextElement): number {
-  try {
-    return element.getComputedTextLength();
-  } catch {
-    return 0;
-  }
-}
-
-/**
- * The name of a number has to fit its column, and the same name is longer in German than in
- * English. It is written on one line while it fits, broken at the space which halves it best
- * when it does not, and squeezed only when even that is too wide.
- */
+/** The name of a number goes up a line when it takes two, so the number stays where it is. */
 function fitLabel(label: SVGTextElement, text: string, width: number): void {
-  label.textContent = text;
-  label.removeAttribute("textLength");
   label.setAttribute("y", "0");
-  if (widthOf(label) <= width || width <= 0) return;
-
-  const words = text.split(" ");
-  if (words.length > 1) {
-    // The break which leaves the two lines as even as possible.
-    let best = 1;
-    let bestGap = Infinity;
-    for (let at = 1; at < words.length; at++) {
-      const gap = Math.abs(
-        words.slice(0, at).join(" ").length - words.slice(at).join(" ").length);
-      if (gap < bestGap) {
-        bestGap = gap;
-        best = at;
-      }
-    }
-    label.textContent = "";
-    label.setAttribute("y", "-14");
-    for (const [index, line] of [words.slice(0, best).join(" "), words.slice(best).join(" ")]
-      .entries()) {
-      const span = svg("tspan", {x: 0, dy: index === 0 ? 0 : 15}, label);
-      span.textContent = line;
-    }
-  }
-  const measured = widthOf(label);
-  if (measured > width && measured > 0) label.setAttribute("textLength", String(width));
+  if (fitText(label, text, width, 15, 2) === 2) label.setAttribute("y", "-14");
 }
 
 export interface Readout<T> {
@@ -105,9 +67,7 @@ export function createReadout<T>(
     if (stat.info !== undefined && stat.info !== "") group.setAttribute("data-info", stat.info);
     // The note of a number opens from the whole column, not from the glyphs of its digits.
     svg("rect", {class: "stat-field", x: -70, y: -24, width: 140, height: 106}, group);
-    const label = svg("text", {
-      class: "stat-label", x: 0, y: 0, "text-anchor": "middle", lengthAdjust: "spacingAndGlyphs",
-    }, group);
+    const label = svg("text", {class: "stat-label", x: 0, y: 0, "text-anchor": "middle"}, group);
     label.textContent = stat.label;
     const value = svg("text", {class: "stat-value", x: 0, y: 38, "text-anchor": "middle"}, group);
     value.textContent = "-";

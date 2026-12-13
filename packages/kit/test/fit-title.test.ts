@@ -10,21 +10,29 @@
 
 import {describe, expect, it} from "vitest";
 
-import {fitTitle} from "../src/chrome.js";
+import {fitTitle, titleHtml} from "../src/chrome.js";
+
+/** The size of the title, inline where the thing being tested set one, else the stylesheet's. */
+function sizeOf(element: HTMLElement): number {
+  return Number.parseFloat(element.style.fontSize || "32");
+}
 
 /**
- * A title in a panel `room` wide, whose longest word wants `needed`.
+ * A title in a panel `room` wide, whose longest word wants `needed` at the full size and shrinks
+ * with the type, less `fixed` pixels which do not shrink at all, like the ring of the dot.
  *
  * The size it starts from is in a stylesheet and never inline, which is where the stylesheet of
  * the kit puts it, and what lets the thing being tested measure the full size every time rather
  * than the size it set itself a moment ago.
  */
-function title(room: number, needed: number): HTMLElement {
+function title(room: number, needed: number, fixed = 0): HTMLElement {
   document.head.innerHTML = "<style>h1 { font-size: 32px; }</style>";
   const element = document.createElement("h1");
   document.body.replaceChildren(element);
   Object.defineProperty(element, "clientWidth", {value: room, configurable: true});
-  Object.defineProperty(element, "scrollWidth", {value: needed, configurable: true});
+  Object.defineProperty(element, "scrollWidth", {
+    get: () => Math.round(fixed + (needed - fixed) * sizeOf(element) / 32), configurable: true,
+  });
   return element;
 }
 
@@ -35,6 +43,16 @@ describe("a title which does not fit the panel", () => {
     const element = title(315, 348);
     fitTitle(element);
     expect(Number.parseFloat(element.style.fontSize)).toBeCloseTo(32 * (315 / 348), 1);
+    expect(element.scrollWidth).toBeLessThanOrEqual(315);
+  });
+
+  // The ring of the dot is a line of fixed width, so shrinking the type by the share it is too
+  // wide leaves it a little too wide still, and a title a pixel too wide loses its dot.
+  it("checks the size it set and shrinks again while the title is still too wide", () => {
+    const element = title(236, 300, 20);
+    fitTitle(element);
+    expect(element.scrollWidth).toBeLessThanOrEqual(236);
+    expect(Number.parseFloat(element.style.fontSize)).toBeLessThan(32 * (236 / 300));
   });
 
   // A title of several words wraps between them, which is what wrapping is for.
@@ -72,28 +90,62 @@ describe("a title which does not fit the panel", () => {
   });
 });
 
-describe("what a title is measured as", () => {
-  /** The panel as the kit writes it: the title, then the dot of its note, held by a narrow space. */
-  function withDot(words: string, room: number, needed: number): HTMLElement {
-    const element = title(room, needed);
-    element.textContent = `${words} `;
-    element.append(Object.assign(document.createElement("i"), {className: "info-dot", textContent: "i"}));
+describe("the dot of a title", () => {
+  /** The title as the panel writes it, on the page. */
+  function written(text: string): HTMLElement {
+    const element = document.createElement("h1");
+    element.innerHTML = titleHtml(text);
+    document.body.replaceChildren(element);
     return element;
   }
 
-  // The dot belongs to the end of the word and cannot leave it, so the two are one line or the
-  // title is too big. Measured as it wraps, the word fits and the dot sits alone below it.
-  it("measures a title of one word as one line, dot and all", () => {
-    const element = withDot("Medikamentenabbau", 315, 350);
-    fitTitle(element);
-    expect(element.style.whiteSpace).toBe("");
-    expect(Number.parseFloat(element.style.fontSize)).toBeCloseTo(32 * (315 / 350), 1);
+  // A narrow space which does not break is not enough: the dot is a box of its own and Chrome
+  // breaks a line before a box, so "Operation der Leber" filling the panel left its dot alone
+  // on the next line.
+  it("is one piece with the last word, which does not wrap", () => {
+    const element = written("Operation der Leber");
+    const end = element.querySelector(".title-end");
+    expect(end?.textContent).toBe("Leber\u202fi");
+    expect(end?.querySelector(".info-dot")).not.toBeNull();
+    expect(element.textContent).toBe("Operation der Leber\u202fi");
   });
 
-  // Several words wrap between themselves, which costs the title no size at all.
-  it("measures a title of several words as it wraps", () => {
-    const element = withDot("Operation der Leber", 315, 315);
-    fitTitle(element);
-    expect(element.style.fontSize).toBe("");
+  it("takes the whole of a title of one word along", () => {
+    const element = written("Medikamentenabbau");
+    expect(element.querySelector(".title-end")?.textContent).toBe("Medikamentenabbau\u202fi");
+    expect(element.firstChild).toBe(element.querySelector(".title-end"));
+  });
+
+  it("writes the words of a title as text, not as markup", () => {
+    const element = written("Lobes & <b>more</b>");
+    expect(element.querySelector("b")).toBeNull();
+    expect(element.textContent).toBe("Lobes & <b>more</b>\u202fi");
+  });
+});
+
+describe("a title measured in fractions of a pixel", () => {
+  // The panel of the glimepiride table at 1440 pixels in German: the title and its dot came out
+  // 236.2 pixels wide in a panel of 235.6, which the rounded widths of an element both call 236.
+  it("sees an overflow smaller than a pixel, which the rounded widths hide", () => {
+    const element = title(236, 236);
+    const wants = (size: number): number => 236.22 * size / 32;
+    const computed = window.getComputedStyle.bind(window);
+    window.getComputedStyle = (target: Element, pseudo?: string | null): CSSStyleDeclaration => {
+      const style = computed(target, pseudo);
+      if (target !== element) return style;
+      const width = element.style.width === "min-content" ? wants(sizeOf(element)) : 235.625;
+      return new Proxy(style, {
+        get: (base, name) => name === "width" ? `${width}px` : Reflect.get(base, name),
+      });
+    };
+    try {
+      fitTitle(element);
+    } finally {
+      window.getComputedStyle = computed;
+    }
+    const size = Number.parseFloat(element.style.fontSize);
+    expect(size).toBeLessThan(32);
+    expect(wants(size)).toBeLessThanOrEqual(235.625);
+    expect(element.style.width).toBe("");
   });
 });

@@ -188,6 +188,9 @@ body {
      off the panel: the page carries the language of the visitor, which is what hyphenates it. */
   hyphens: auto;
   overflow-wrap: break-word;
+  /* A title of several words which takes two lines takes two even ones: "Operation der" over a
+     lone "Leber" reads as a title which ran out of room. */
+  text-wrap: balance;
   color: var(--panel-ink);
 }
 
@@ -198,6 +201,11 @@ body {
 
 :root[data-level="child"] .edge {
   font-size: 1.05rem;
+}
+
+/* The last word of a title and the dot of its note, which never part. */
+.title-end {
+  white-space: nowrap;
 }
 
 /* The mark that says there is more behind an element than it shows. */

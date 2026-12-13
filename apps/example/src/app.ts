@@ -240,8 +240,11 @@ function cardFor(
     };
   }
   const value = valueFromAngle(role, token.angle);
+  // The value and its reference are written by one hand, so the card says that nothing changed
+  // whenever the visitor reads the same number.
+  const written = (of: number): string => `${formatNumber(of, 0)}${role.unit}`;
   return {
-    kind: "dial", title: role.label, value: `${formatNumber(value, 0)}${role.unit}`,
+    kind: "dial", title: role.label, value: written(value), reference: written(role.reference),
     note: voice.say(copy.notes.dial),
     glyph: {
       kind: "clock",

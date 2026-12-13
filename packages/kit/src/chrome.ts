@@ -183,10 +183,7 @@ function panelHtml(state: ChromeUpdate, voice: Voice, mark?: TableMark): string 
     : `<div class="edge-head">${markHtml(mark)}${back}</div>`;
   return `
     ${head}
-    <h1 data-info="${escapeHtml(state.about)}">${escapeHtml(state.title)}<!--
-      The dot stays with the last word of the title: a title which wraps takes it along rather
-      than leaving it alone on a line of its own.
-    -->&#8239;<i class="info-dot" aria-hidden="true">i</i></h1>
+    <h1 data-info="${escapeHtml(state.about)}">${titleHtml(state.title)}</h1>
     <p class="reading">${escapeHtml(state.reading)}`
     + `${state.reading === "" ? "" : sayHtml(state.reading, words(voice).readAloud)}</p>`
     + `
@@ -264,6 +261,22 @@ export function createChrome(container: HTMLElement, options: ChromeOptions): Ch
 }
 
 /**
+ * A title and the dot which opens its note. The dot stays with the last word of the title: a
+ * title which wraps takes it along rather than leaving it alone on a line of its own. A narrow
+ * space which does not break is not enough for that, because the dot is a box of its own and
+ * Chrome breaks a line before a box whatever stands in front of it: "Operation der Leber" filled
+ * the panel of the lobes table at 1440 pixels and its dot went down a line by itself. So the
+ * last word and the dot are one piece which does not wrap.
+ */
+export function titleHtml(title: string): string {
+  const words = title.trim().split(/\s+/u);
+  const last = words.pop() ?? "";
+  const head = words.length === 0 ? "" : `${escapeHtml(words.join(" "))} `;
+  return `${head}<span class="title-end">${escapeHtml(last)}&#8239;`
+    + `<i class="info-dot" aria-hidden="true">i</i></span>`;
+}
+
+/**
  * The smallest a title may become before it has stopped being the title of the table.
  *
  * Measured against the longest title of the four tables of tui-pkpdsim, which shrinks to 0.9.
@@ -282,29 +295,58 @@ const TITLE_FLOOR = 0.7;
  *
  * So the title gives up size rather than the word giving up its shape. Measuring is the whole
  * trick: while the title may break inside a word, a word too wide for the panel is broken rather
- * than overflowing, and nothing ever reports that it did not fit. Breaking is turned off for the
- * length of the measurement, which makes the overflow real and `scrollWidth` report it.
+ * than overflowing, and nothing ever reports that it did not fit. Breaking inside a word is
+ * turned off for the length of the measurement, and the title is laid out as narrow as it goes,
+ * which is as wide as its widest piece that does not break: its longest word, or its last word
+ * with the dot which belongs to it.
  *
- * A title of one word is measured as one line, because the dot which opens the note belongs to
- * the end of it and is held there by a narrow space which does not break. Measured any other
- * way the word fits and the dot alone does not, and a panel saying "Medikamentenabbau" over a
- * lone "i" is no better than the broken word. A title of several words is measured as it wraps,
- * since wrapping between words is what wrapping is for.
+ * The measure is taken in fractions of a pixel. `scrollWidth` and `clientWidth` are rounded to
+ * whole pixels, and a title shrunk to exactly the width of the panel came out 236.2 pixels wide
+ * in a panel of 235.6, which both called 236: the title was said to fit and ran over the panel.
+ * The size is also checked again once it is set, because not everything in the title shrinks
+ * with it: the ring of the dot is a line of fixed width, and type does not scale exactly in
+ * proportion.
  */
 export function fitTitle(title: HTMLElement): void {
   title.style.removeProperty("font-size");
-  const text = (title.textContent ?? "").replace(/\u202f/gu, "").trim();
-  title.style.setProperty("white-space", /\s/u.test(text) ? "normal" : "nowrap");
-  title.style.setProperty("overflow-wrap", "normal");
-  const room = title.clientWidth;
-  const needed = title.scrollWidth;
-  title.style.removeProperty("white-space");
-  title.style.removeProperty("overflow-wrap");
-  // Several words which wrap between themselves fit by definition, and so does a short title.
-  if (room <= 0 || needed <= room) return;
+  const first = measureTitle(title);
+  // A title whose widest piece fits the panel fits it, wrapped between its words.
+  if (first.room <= 0 || first.needed <= first.room) return;
   const full = Number.parseFloat(getComputedStyle(title).fontSize);
   if (!Number.isFinite(full) || full <= 0) return;
-  title.style.fontSize = `${(full * Math.max(TITLE_FLOOR, room / needed)).toFixed(2)}px`;
+  const floor = full * TITLE_FLOOR;
+  let size = full;
+  let {room, needed} = first;
+  // Each pass scales by what is still too wide; the first lands within a hair, the second takes
+  // the hair, and a title which cannot fit stops at the floor.
+  for (let pass = 0; pass < 4 && needed > room && size > floor; pass++) {
+    size = Math.max(floor, Math.floor(size * (room / needed) * 100) / 100);
+    title.style.fontSize = `${size.toFixed(2)}px`;
+    ({room, needed} = measureTitle(title));
+  }
+}
+
+/**
+ * How wide a title may be, and how wide its widest piece which does not break is, in fractions
+ * of a pixel. Both are read off the computed style, which is the layout of the page itself: the
+ * rectangle of an element is the box it covers on the screen, and on a phone held upright the
+ * surface is turned a quarter, which makes the rectangle of a line of text as wide as the line
+ * is high.
+ */
+function measureTitle(title: HTMLElement): {room: number; needed: number} {
+  title.style.setProperty("overflow-wrap", "normal");
+  const room = usedWidth(title) ?? title.clientWidth;
+  title.style.setProperty("width", "min-content");
+  const needed = usedWidth(title) ?? title.scrollWidth;
+  title.style.removeProperty("width");
+  title.style.removeProperty("overflow-wrap");
+  return {room, needed};
+}
+
+/** The width the page laid an element out at, or nothing where it lays nothing out. */
+function usedWidth(element: HTMLElement): number | undefined {
+  const width = Number.parseFloat(getComputedStyle(element).width);
+  return Number.isFinite(width) && width > 0 ? width : undefined;
 }
 
 /** The light bulb of the page a table opens with: the background of an object, on request. */

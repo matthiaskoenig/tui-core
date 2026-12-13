@@ -43,8 +43,10 @@ export type {Speech} from "./speech.js";
 export type {Readout, StatDefinition} from "./readout.js";
 export {attributes, clear, line, svg, SVG_NS} from "./svg.js";
 export type {Attributes} from "./svg.js";
-export {BAND, bandOf, clipLine, createTokenLayer, trackSpan} from "./tokens.js";
-export type {TokenBand, TokenCard, TokenCardKind, TokenLayer, TokenLayerUpdate} from "./tokens.js";
+export {arrowOf, BAND, bandOf, changeOf, createTokenLayer, trackSpan} from "./tokens.js";
+export type {
+  DialCard, PlainCard, TokenBand, TokenCard, TokenCardKind, TokenChange, TokenLayer, TokenLayerUpdate,
+} from "./tokens.js";
 export type {Viewport} from "./types.js";
 export {
   createVoice, isLevel, isLocale, LEVELS, levelRank, LOCALE_NAMES, LOCALES, say, shows, voiceOf,
